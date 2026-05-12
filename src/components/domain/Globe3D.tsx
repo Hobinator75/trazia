@@ -1,9 +1,14 @@
 /* eslint-disable react/no-unknown-property -- r3f intrinsics use Three.js prop names not known to React's DOM type rule */
-import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber/native';
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber/native';
 import { Asset } from 'expo-asset';
 import { useRouter } from 'expo-router';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image as RNImage,
+  Text,
+  View,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as THREE from 'three';
 
@@ -73,14 +78,46 @@ function buildRoutes(journeys: JourneyWithRefs[]): RoutePayload[] {
   return routes;
 }
 
-function Earth({ textureUri }: { textureUri: string }) {
-  const texture = useLoader(THREE.TextureLoader, textureUri) as THREE.Texture;
+// Build the texture manually instead of routing through THREE.TextureLoader
+// + useLoader + Suspense — that pipeline crashes in the Hermes Release
+// bundle for reasons we can't easily diagnose remotely. Going direct
+// matches what @react-three/fiber/native's TextureLoader polyfill does
+// internally: download the asset via expo-asset, read its pixel size
+// via RNImage.getSize, then attach the EXGLImageUtils-readable shape
+// (`{data: {localUri}, width, height}`) and mark the texture as a
+// DataTexture so the GL upload path takes the file:// uri instead of
+// trying to copy from a DOM image.
+async function buildEarthTexture(): Promise<THREE.Texture> {
+  const asset = await Asset.fromModule(EARTH_TEXTURE_MODULE).downloadAsync();
+  const uri = asset.localUri ?? asset.uri;
+  if (!uri) throw new Error('Earth texture has no resolvable URI');
+  const { width, height } = await new Promise<{ width: number; height: number }>(
+    (resolve, reject) => {
+      RNImage.getSize(
+        uri,
+        (w, h) => resolve({ width: w, height: h }),
+        (err) => reject(err instanceof Error ? err : new Error(String(err))),
+      );
+    },
+  );
+  const texture = new THREE.Texture();
+  texture.image = {
+    data: { localUri: uri },
+    width,
+    height,
+  } as unknown as THREE.Texture['image'];
+  texture.flipY = true;
+  texture.needsUpdate = true;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  // expo-gl's EXGLImageUtils requires DataTexture flag to follow the
+  // `image.data.localUri` path. The TextureLoader polyfill sets this
+  // flag too; mirror it here.
+  (texture as unknown as { isDataTexture: boolean }).isDataTexture = true;
+  return texture;
+}
 
-  useEffect(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
-  }, [texture]);
-
+function Earth({ texture }: { texture: THREE.Texture }) {
   return (
     <mesh>
       <sphereGeometry args={[SPHERE_RADIUS, 64, 32]} />
@@ -157,13 +194,13 @@ function JourneyTube({ route, opacity, onTap }: JourneyTubeProps) {
 
 interface SceneProps {
   routes: RoutePayload[];
-  textureUri: string;
+  texture: THREE.Texture;
   scheme: ResolvedScheme;
   interaction: React.MutableRefObject<InteractionState>;
   onTap: (journeyId: string) => void;
 }
 
-function Scene({ routes, textureUri, scheme, interaction, onTap }: SceneProps) {
+function Scene({ routes, texture, scheme, interaction, onTap }: SceneProps) {
   const tubeOpacity = scheme === 'dark' ? 0.85 : 0.7;
   const groupRef = useRef<THREE.Group>(null);
 
@@ -188,7 +225,7 @@ function Scene({ routes, textureUri, scheme, interaction, onTap }: SceneProps) {
 
   return (
     <group ref={groupRef}>
-      <Earth textureUri={textureUri} />
+      <Earth texture={texture} />
       <Atmosphere scheme={scheme} />
       {routes.map((r) => (
         <JourneyTube key={r.id} route={r} opacity={tubeOpacity} onTap={onTap} />
@@ -200,7 +237,7 @@ function Scene({ routes, textureUri, scheme, interaction, onTap }: SceneProps) {
 export function Globe3D({ journeys }: Globe3DProps) {
   const router = useRouter();
   const scheme = useResolvedScheme();
-  const [textureUri, setTextureUri] = useState<string | null>(null);
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
   const [textureError, setTextureError] = useState<string | null>(null);
 
   const interaction = useRef<InteractionState>({
@@ -214,21 +251,13 @@ export function Globe3D({ journeys }: Globe3DProps) {
 
   useEffect(() => {
     let cancelled = false;
-    Asset.fromModule(EARTH_TEXTURE_MODULE)
-      .downloadAsync()
-      .then((asset) => {
-        if (cancelled) return;
-        const uri = asset.localUri ?? asset.uri;
-        if (!uri) {
-          setTextureError('Earth-Texture konnte nicht aufgelöst werden.');
+    buildEarthTexture()
+      .then((tex) => {
+        if (cancelled) {
+          tex.dispose();
           return;
         }
-        // One-frame deferral so the GLView is ready before TextureLoader runs.
-        // Without this, the first texture upload occasionally races the GL
-        // context init in expo-gl + reanimated builds.
-        setTimeout(() => {
-          if (!cancelled) setTextureUri(uri);
-        }, 0);
+        setTexture(tex);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -296,22 +325,20 @@ export function Globe3D({ journeys }: Globe3DProps) {
           >
             <ambientLight intensity={0.4} />
             <directionalLight position={[5, 3, 5]} intensity={1} />
-            {textureUri ? (
-              <Suspense fallback={null}>
-                <Scene
-                  routes={routes}
-                  textureUri={textureUri}
-                  scheme={scheme}
-                  interaction={interaction}
-                  onTap={handleTap}
-                />
-              </Suspense>
+            {texture ? (
+              <Scene
+                routes={routes}
+                texture={texture}
+                scheme={scheme}
+                interaction={interaction}
+                onTap={handleTap}
+              />
             ) : null}
           </Canvas>
         </View>
       </GestureDetector>
 
-      {!textureUri ? (
+      {!texture ? (
         <View
           pointerEvents="none"
           style={{
