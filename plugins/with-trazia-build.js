@@ -34,6 +34,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const {
+  withMod,
   withPodfile,
   withDangerousMod,
   withInfoPlist,
@@ -273,11 +274,47 @@ const withTraziaAppIcon = (config) =>
     },
   ]);
 
+// The expo-notifications iOS plugin injects an `aps-environment` (push)
+// entitlement. Trazia uses LOCAL notifications only and ships no push
+// capability, so strip it. expo-notifications' entitlements mod is applied
+// after the explicit plugin list (it shadows a plain `withEntitlementsPlist`
+// here), so instead we run as a `finalized` mod — the last iOS mod, after the
+// entitlements file is written — and delete the key on disk. Leaves the
+// archive without a push entitlement we can't (and don't want to) provision.
+const withTraziaNoPushEntitlement = (config) =>
+  withMod(config, {
+    platform: 'ios',
+    mod: 'finalized',
+    action(cfg) {
+      try {
+        const iosRoot = cfg.modRequest.platformProjectRoot;
+        for (const dirent of fs.readdirSync(iosRoot, { withFileTypes: true })) {
+          if (!dirent.isDirectory()) continue;
+          const dir = path.join(iosRoot, dirent.name);
+          for (const file of fs.readdirSync(dir)) {
+            if (!file.endsWith('.entitlements')) continue;
+            const full = path.join(dir, file);
+            const before = fs.readFileSync(full, 'utf8');
+            const after = before.replace(
+              /[ \t]*<key>aps-environment<\/key>\s*<string>[^<]*<\/string>\s*\r?\n?/,
+              '',
+            );
+            if (after !== before) fs.writeFileSync(full, after, 'utf8');
+          }
+        }
+      } catch {
+        // Best-effort: never fail prebuild over entitlement cleanup.
+      }
+      return cfg;
+    },
+  });
+
 module.exports = function withTraziaBuild(config) {
   config = withTraziaPodfile(config);
   config = withTraziaXcodeEnvLocal(config);
   config = withTraziaXcodeProject(config);
   config = withTraziaIconName(config);
   config = withTraziaAppIcon(config);
+  config = withTraziaNoPushEntitlement(config);
   return config;
 };

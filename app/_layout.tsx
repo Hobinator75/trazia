@@ -17,6 +17,7 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { Snackbar } from '@/components/ui/Snackbar';
 import { useDbReady } from '@/hooks/useDbReady';
+import { useOnThisDaySync } from '@/hooks/useOnThisDaySync';
 import { useResolvedScheme } from '@/hooks/useResolvedScheme';
 import { useThemeBinding } from '@/hooks/useThemeBinding';
 import { useI18nBinding } from '@/i18n/useI18nBinding';
@@ -62,6 +63,7 @@ export default function RootLayout() {
   };
 
   const { ready, error } = useDbReady();
+  useOnThisDaySync(ready);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

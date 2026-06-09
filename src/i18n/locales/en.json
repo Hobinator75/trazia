@@ -1,4 +1,11 @@
 {
+  "notifications": {
+    "on_this_day": {
+      "title": "On this day",
+      "entry_one": "{{count}} year ago: {{destination}}",
+      "entry_other": "{{count}} years ago: {{destination}}"
+    }
+  },
   "common": {
     "ok": "OK",
     "cancel": "Cancel",
@@ -141,8 +148,8 @@
     },
     "permissions": {
       "title": "Almost there",
-      "notifications_title": "Achievement notifications",
-      "notifications_body": "We only notify you when you unlock an achievement — no other pushes. You can change this anytime in the system settings.",
+      "notifications_title": "Travel throwbacks",
+      "notifications_body": "We'll remind you of your trip anniversaries — \"1 year ago: Lisbon\". Everything stays local on your device — no server, no ads. You can change this anytime in Settings.",
       "privacy_title": "Privacy",
       "privacy_body": "All journey data stays local on your device. No account required, no server sync, no tracking without consent.",
       "enable_notifications": "Allow notifications",
@@ -490,8 +497,11 @@
     "distance_mi": "Miles",
     "sound_title": "Sounds",
     "sound_desc": "Play the achievement chime when unlocking.",
-    "notifications_title": "Notifications",
-    "notifications_desc": "Push when new achievements unlock (requires system permission).",
+    "notifications_title": "Travel throwbacks",
+    "notifications_desc": "Local reminders for your trip anniversaries (\"On this day\"). Requires system permission.",
+    "notifications_denied": "Notifications aren't allowed. You can enable them in the system settings.",
+    "notifications_test": "Test throwback (in 5s)",
+    "notifications_test_scheduled": "Test throwback will fire in 5 seconds.",
     "crash_reports_title": "Allow crash reports",
     "crash_reports_desc": "Anonymous stack traces — currently inactive. We announce the integration at least 14 days before the update.",
     "analytics_title": "Allow analytics",

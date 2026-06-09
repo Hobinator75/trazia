@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.trazia.app",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSUserTrackingUsageDescription": "Trazia fragt nur, wenn du personalisierte Werbung erlauben möchtest. Ohne Einwilligung siehst du ausschließlich nicht-personalisierte Anzeigen."
@@ -35,7 +35,7 @@
     },
     "android": {
       "package": "com.trazia.app",
-      "versionCode": 8,
+      "versionCode": 9,
       "permissions": [
         "INTERNET",
         "com.android.vending.BILLING"
@@ -76,6 +76,12 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "color": "#3B82F6"
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {

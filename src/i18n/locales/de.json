@@ -1,4 +1,11 @@
 {
+  "notifications": {
+    "on_this_day": {
+      "title": "An diesem Tag",
+      "entry_one": "Vor {{count}} Jahr: {{destination}}",
+      "entry_other": "Vor {{count}} Jahren: {{destination}}"
+    }
+  },
   "common": {
     "ok": "OK",
     "cancel": "Abbrechen",
@@ -141,8 +148,8 @@
     },
     "permissions": {
       "title": "Fast geschafft",
-      "notifications_title": "Achievement-Benachrichtigungen",
-      "notifications_body": "Wir benachrichtigen dich nur, wenn du einen Erfolg freigeschaltet hast — keine anderen Pushes. Du kannst das jederzeit in den System-Einstellungen ändern.",
+      "notifications_title": "Reise-Rückblicke",
+      "notifications_body": "Wir erinnern dich an Jahrestage deiner Reisen, z. B. Vor 1 Jahr: Lissabon. Alles bleibt lokal auf deinem Gerät, kein Server, keine Werbung. Du kannst das jederzeit in den Einstellungen ändern.",
       "privacy_title": "Datenschutz",
       "privacy_body": "Alle Reise-Daten bleiben lokal auf deinem Gerät. Kein Account nötig, kein Server-Sync, kein Tracking ohne Zustimmung.",
       "enable_notifications": "Benachrichtigungen erlauben",
@@ -490,8 +497,11 @@
     "distance_mi": "Meilen",
     "sound_title": "Sounds",
     "sound_desc": "Achievement-Chime beim Freischalten abspielen.",
-    "notifications_title": "Benachrichtigungen",
-    "notifications_desc": "Push beim Freischalten neuer Achievements (System-Berechtigung erforderlich).",
+    "notifications_title": "Reise-Rückblicke",
+    "notifications_desc": "Lokale Erinnerungen an Jahrestage deiner Reisen (An diesem Tag). System-Berechtigung erforderlich.",
+    "notifications_denied": "Benachrichtigungen sind nicht erlaubt. Du kannst sie in den System-Einstellungen aktivieren.",
+    "notifications_test": "Test-Rückblick (in 5 s)",
+    "notifications_test_scheduled": "Test-Rückblick wird in 5 Sekunden ausgelöst.",
     "crash_reports_title": "Crash-Reports erlauben",
     "crash_reports_desc": "Anonyme Stack-Traces — aktuell nicht aktiv. Wir kündigen die Integration mind. 14 Tage vor dem Update an.",
     "analytics_title": "Analyse erlauben",

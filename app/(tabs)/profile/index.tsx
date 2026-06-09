@@ -13,6 +13,12 @@ import {
   canGrantRewardedTrial,
   grantTemporaryProEntitlement,
 } from '@/lib/iap/temporaryEntitlement';
+import {
+  cancelOnThisDay,
+  requestOnThisDayPermission,
+  scheduleTestOnThisDay,
+  syncOnThisDay,
+} from '@/lib/notifications/scheduler';
 import { usePremiumStore } from '@/stores/premiumStore';
 import {
   type DistanceUnit,
@@ -169,6 +175,30 @@ export default function ProfileScreen() {
 
   const trialActive = proTrialUntil !== null && proTrialUntil > Date.now();
 
+  const handleNotificationsToggle = async (next: boolean): Promise<void> => {
+    if (next) {
+      const granted = await requestOnThisDayPermission();
+      if (!granted) {
+        setNotificationsEnabled(false);
+        showSnackbar(t('profile.notifications_denied'), { variant: 'info' });
+        return;
+      }
+      setNotificationsEnabled(true);
+      await syncOnThisDay();
+    } else {
+      setNotificationsEnabled(false);
+      await cancelOnThisDay();
+    }
+  };
+
+  const handleTestNotification = async (): Promise<void> => {
+    const ok = await scheduleTestOnThisDay();
+    showSnackbar(
+      ok ? t('profile.notifications_test_scheduled') : t('profile.notifications_denied'),
+      { variant: ok ? 'success' : 'info' },
+    );
+  };
+
   const themeOptions = useMemo<readonly SegmentSpec<ThemePreference>[]>(
     () => [
       { value: 'system', label: t('profile.appearance_auto') },
@@ -319,8 +349,18 @@ export default function ProfileScreen() {
           label={t('profile.notifications_title')}
           description={t('profile.notifications_desc')}
           value={notificationsEnabled}
-          onValueChange={setNotificationsEnabled}
+          onValueChange={(next) => void handleNotificationsToggle(next)}
         />
+        {__DEV__ ? (
+          <Pressable
+            onPress={() => void handleTestNotification()}
+            className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
+          >
+            <Text className="text-sm font-medium text-primary">
+              {t('profile.notifications_test')}
+            </Text>
+          </Pressable>
+        ) : null}
         <ToggleRow
           label={t('profile.crash_reports_title')}
           description={t('profile.crash_reports_desc')}
