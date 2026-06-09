@@ -121,7 +121,14 @@ function Earth({ texture }: { texture: THREE.Texture }) {
   return (
     <mesh>
       <sphereGeometry args={[SPHERE_RADIUS, 64, 32]} />
-      <meshStandardMaterial map={texture} roughness={0.95} metalness={0} />
+      {/* Unlit material: the day texture is always shown at full brightness
+          regardless of scene lighting, so the globe can never render as a
+          dark/night-side sphere. (A lit meshStandardMaterial left most of the
+          rotating hemisphere in shadow under the weak ambient light, and the
+          expo-gl light setup is unreliable on device.) The sphere still reads
+          as 3D via its spherical UV mapping, the atmosphere rim glow, and the
+          rotation. */}
+      <meshBasicMaterial map={texture} />
     </mesh>
   );
 }
@@ -323,8 +330,10 @@ export function Globe3D({ journeys }: Globe3DProps) {
             camera={{ position: [0, 0, 2.6], fov: 50, near: 0.1, far: 100 }}
             gl={{ antialias: true }}
           >
-            <ambientLight intensity={0.4} />
-            <directionalLight position={[5, 3, 5]} intensity={1} />
+            {/* No lights: every material in the scene is unlit
+                (meshBasicMaterial / ShaderMaterial), so the globe is fully
+                and uniformly visible without depending on the flaky on-device
+                GL lighting path. */}
             {texture ? (
               <Scene
                 routes={routes}
