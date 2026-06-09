@@ -17,6 +17,7 @@ import {
   cancelOnThisDay,
   requestOnThisDayPermission,
   scheduleTestOnThisDay,
+  scheduleTestOnThisDayViaDateTrigger,
   syncOnThisDay,
 } from '@/lib/notifications/scheduler';
 import { usePremiumStore } from '@/stores/premiumStore';
@@ -199,6 +200,14 @@ export default function ProfileScreen() {
     );
   };
 
+  const handleTestNotificationDate = async (): Promise<void> => {
+    const ok = await scheduleTestOnThisDayViaDateTrigger();
+    showSnackbar(
+      ok ? t('profile.notifications_test_date_scheduled') : t('profile.notifications_denied'),
+      { variant: ok ? 'success' : 'info' },
+    );
+  };
+
   const themeOptions = useMemo<readonly SegmentSpec<ThemePreference>[]>(
     () => [
       { value: 'system', label: t('profile.appearance_auto') },
@@ -352,14 +361,24 @@ export default function ProfileScreen() {
           onValueChange={(next) => void handleNotificationsToggle(next)}
         />
         {__DEV__ ? (
-          <Pressable
-            onPress={() => void handleTestNotification()}
-            className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
-          >
-            <Text className="text-sm font-medium text-primary">
-              {t('profile.notifications_test')}
-            </Text>
-          </Pressable>
+          <View className="gap-2">
+            <Pressable
+              onPress={() => void handleTestNotification()}
+              className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
+            >
+              <Text className="text-sm font-medium text-primary">
+                {t('profile.notifications_test')}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => void handleTestNotificationDate()}
+              className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
+            >
+              <Text className="text-sm font-medium text-primary">
+                {t('profile.notifications_test_date')}
+              </Text>
+            </Pressable>
+          </View>
         ) : null}
         <ToggleRow
           label={t('profile.crash_reports_title')}

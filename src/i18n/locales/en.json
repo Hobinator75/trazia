@@ -502,6 +502,8 @@
     "notifications_denied": "Notifications aren't allowed. You can enable them in the system settings.",
     "notifications_test": "Test throwback (in 5s)",
     "notifications_test_scheduled": "Test throwback will fire in 5 seconds.",
+    "notifications_test_date": "Test throwback (real trigger, ~60s)",
+    "notifications_test_date_scheduled": "Real throwback will fire in ~60 seconds.",
     "crash_reports_title": "Allow crash reports",
     "crash_reports_desc": "Anonymous stack traces — currently inactive. We announce the integration at least 14 days before the update.",
     "analytics_title": "Allow analytics",

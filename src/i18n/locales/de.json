@@ -502,6 +502,8 @@
     "notifications_denied": "Benachrichtigungen sind nicht erlaubt. Du kannst sie in den System-Einstellungen aktivieren.",
     "notifications_test": "Test-Rückblick (in 5 s)",
     "notifications_test_scheduled": "Test-Rückblick wird in 5 Sekunden ausgelöst.",
+    "notifications_test_date": "Test-Rückblick (echter Trigger, ~60 s)",
+    "notifications_test_date_scheduled": "Echter Rückblick wird in ~60 Sekunden ausgelöst.",
     "crash_reports_title": "Crash-Reports erlauben",
     "crash_reports_desc": "Anonyme Stack-Traces — aktuell nicht aktiv. Wir kündigen die Integration mind. 14 Tage vor dem Update an.",
     "analytics_title": "Analyse erlauben",

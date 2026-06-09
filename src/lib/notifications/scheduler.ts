@@ -133,8 +133,9 @@ export async function requestOnThisDayPermission(): Promise<boolean> {
 
 /**
  * DEV-only: fire a sample throwback in 5 seconds so the notification UX can be
- * verified on a device without waiting for a real anniversary. Returns false
- * if notifications are unavailable or not permitted.
+ * verified on a device without waiting for a real anniversary. Uses a simple
+ * TIME_INTERVAL trigger — verifies delivery only. Returns false if
+ * notifications are unavailable or not permitted.
  */
 export async function scheduleTestOnThisDay(): Promise<boolean> {
   const N = await loadNotifications();
@@ -148,6 +149,50 @@ export async function scheduleTestOnThisDay(): Promise<boolean> {
       data: { category: CATEGORY, test: true },
     },
     trigger: { type: N.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, repeats: false },
+  });
+  return true;
+}
+
+function toIsoDate(d: Date): string {
+  const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * DEV-only: exercise the *real* pipeline end-to-end. Builds a synthetic
+ * one-year-ago trip, runs it through `computeOnThisDayNotifications` (real
+ * grouping + "N years ago" body), then schedules the resulting notification
+ * with a real DATE trigger ~60s out — instead of the production 09:00 time —
+ * so the Notif → DATE-trigger → on-device firing path itself is verified, not
+ * just delivery. Returns false if notifications are unavailable/not permitted.
+ */
+export async function scheduleTestOnThisDayViaDateTrigger(): Promise<boolean> {
+  const N = await loadNotifications();
+  if (!N) return false;
+  if (!(await isGranted(N))) return false;
+
+  const realNow = new Date();
+  // Compute against the start of today so the core's 09:00 trigger isn't
+  // dropped as "already passed" when this runs in the afternoon.
+  const computeNow = new Date(realNow.getFullYear(), realNow.getMonth(), realNow.getDate());
+  const anniversaryTrip: OnThisDayJourney = {
+    id: 'dev-date-test',
+    date: toIsoDate(new Date(realNow.getFullYear() - 1, realNow.getMonth(), realNow.getDate())),
+    destination: 'Lissabon',
+  };
+
+  const [notif] = computeOnThisDayNotifications([anniversaryTrip], computeNow, 1, strings());
+  if (!notif) return false;
+
+  const fireAt = new Date(realNow.getTime() + 60_000);
+  await N.scheduleNotificationAsync({
+    content: {
+      title: notif.title,
+      body: notif.body,
+      data: { category: CATEGORY, dateKey: notif.dateKey, test: true },
+    },
+    // The real production trigger type — only the date is brought forward.
+    trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: fireAt },
   });
   return true;
 }
