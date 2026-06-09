@@ -94,6 +94,8 @@
     "ph_tag": "Add a tag…",
     "ph_from_other": "e.g. Home, Berlin",
     "ph_to_other": "e.g. Park, Berlin",
+    "place_searching": "Searching places…",
+    "place_attribution": "Powered by Photon / OpenStreetMap",
     "ph_distance": "e.g. 12.5",
     "ph_photo_add": "Add a photo",
     "photo_perm_denied": "Photo access denied",

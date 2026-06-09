@@ -31,6 +31,8 @@ import { DateField, TimeField } from '@/components/ui/DateField';
 import { FormField, Segmented, TextField } from '@/components/ui/FormField';
 import { TagInput } from '@/components/ui/TagInput';
 
+import { PlaceAutocompleteField } from './PlaceAutocompleteField';
+
 const todayIso = (): string => {
   const d = new Date();
   const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
@@ -40,7 +42,10 @@ const todayIso = (): string => {
 // Free-text from/to are stored as ad-hoc address-type locations so journeys
 // keep their fromLocationId/toLocationId FKs satisfied without forcing the
 // user through a search modal for non-flight modes.
-async function ensureAdhocLocation(label: string): Promise<string> {
+async function ensureAdhocLocation(
+  label: string,
+  coord?: { lat: number; lon: number } | null,
+): Promise<string> {
   const trimmed = label.trim();
   const id = `adhoc:${trimmed.toLowerCase()}`;
   await db
@@ -49,8 +54,10 @@ async function ensureAdhocLocation(label: string): Promise<string> {
       id,
       name: trimmed,
       type: 'address',
-      lat: 0,
-      lng: 0,
+      // Coordinates come from a picked Photon suggestion when available;
+      // free text falls back to 0/0 (the map just can't place it precisely).
+      lat: coord?.lat ?? 0,
+      lng: coord?.lon ?? 0,
     })
     .onConflictDoNothing();
   return id;
@@ -88,6 +95,10 @@ export function OtherForm({ editing }: OtherFormProps = {}) {
   ];
 
   const [submitting, setSubmitting] = useState(false);
+  // Coordinates captured when the user picks an autocomplete suggestion;
+  // cleared back to null on any manual free-text edit.
+  const [fromCoord, setFromCoord] = useState<{ lat: number; lon: number } | null>(null);
+  const [toCoord, setToCoord] = useState<{ lat: number; lon: number } | null>(null);
 
   const defaults: OtherFormValues = editing
     ? {
@@ -153,8 +164,8 @@ export function OtherForm({ editing }: OtherFormProps = {}) {
     setSubmitting(true);
     try {
       const [fromId, toId] = await Promise.all([
-        ensureAdhocLocation(values.fromText),
-        ensureAdhocLocation(values.toText),
+        ensureAdhocLocation(values.fromText, fromCoord),
+        ensureAdhocLocation(values.toText, toCoord),
       ]);
 
       const journeyPatch = buildOtherJourneyPatch(values, {
@@ -213,9 +224,16 @@ export function OtherForm({ editing }: OtherFormProps = {}) {
             control={control}
             name="fromText"
             render={({ field }) => (
-              <TextField
+              <PlaceAutocompleteField
                 value={field.value}
-                onChangeText={field.onChange}
+                onChangeText={(text) => {
+                  field.onChange(text);
+                  setFromCoord(null);
+                }}
+                onSelectSuggestion={(s) => {
+                  field.onChange(s.label);
+                  setFromCoord({ lat: s.lat, lon: s.lon });
+                }}
                 placeholder={t('add_journey.ph_from_other')}
                 invalid={!!errors.fromText}
               />
@@ -228,9 +246,16 @@ export function OtherForm({ editing }: OtherFormProps = {}) {
             control={control}
             name="toText"
             render={({ field }) => (
-              <TextField
+              <PlaceAutocompleteField
                 value={field.value}
-                onChangeText={field.onChange}
+                onChangeText={(text) => {
+                  field.onChange(text);
+                  setToCoord(null);
+                }}
+                onSelectSuggestion={(s) => {
+                  field.onChange(s.label);
+                  setToCoord({ lat: s.lat, lon: s.lon });
+                }}
                 placeholder={t('add_journey.ph_to_other')}
                 invalid={!!errors.toText}
               />

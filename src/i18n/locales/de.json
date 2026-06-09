@@ -94,6 +94,8 @@
     "ph_tag": "Tag hinzufügen…",
     "ph_from_other": "z. B. Zuhause, Berlin",
     "ph_to_other": "z. B. Park, Berlin",
+    "place_searching": "Suche Orte…",
+    "place_attribution": "Powered by Photon / OpenStreetMap",
     "ph_distance": "z. B. 12.5",
     "ph_photo_add": "Foto hinzufügen",
     "photo_perm_denied": "Foto-Zugriff verweigert",

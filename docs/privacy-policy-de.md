@@ -47,6 +47,23 @@ Trazia zeigt Werbung über **Google AdMob**. Vor der ersten Anzeige fragen wir
 werden ausschließlich nicht-personalisierte Anzeigen ausgeliefert. Premium-
 Nutzer:innen sehen keinerlei Werbung.
 
+### Photon / OpenStreetMap — Orts-Autocomplete
+
+Für die Von/Nach-Felder bei Nicht-Flug-Reisen (z. B. Wandern, Sonstiges)
+bietet Trazia eine Orts- und Adress-Suche mit Vorschlägen an. Dies ist der
+**einzige ausgehende Netzwerk-Aufruf** der App.
+
+- Zweck: Vorschläge während des Tippens (Autocomplete) für Start und Ziel.
+- Datenkategorien: ausschließlich dein **eingegebener Suchtext** wird
+  übermittelt — erst ab drei Zeichen, zeitlich entkoppelt (Debounce) und nur
+  während du tippst. **Keine** Reise-Inhalte, keine Standortdaten deines
+  Geräts und keine Kennungen.
+- Empfänger: **Photon** (komoot GmbH, Deutschland), eine auf
+  **OpenStreetMap** basierende Such-API (photon.komoot.io).
+- Beim Speichern einer Reise findet **keine** Übertragung statt. Ohne
+  Internetverbindung oder bei einem Fehler erscheinen einfach keine
+  Vorschläge — Orte lassen sich jederzeit als Freitext eingeben.
+
 ### RevenueCat — In-App-Käufe
 
 Premium-Abonnements werden über **RevenueCat** (Apple App Store / Google Play)
