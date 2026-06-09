@@ -149,12 +149,27 @@ export default function JourneyDetailScreen() {
   const shareCardRef = useRef<View>(null);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    // Missing/empty id (e.g. a malformed `trazia://journeys/` deep link):
+    // resolve to the not-found state instead of leaving the spinner up.
+    if (!id) {
+      setJourney(null);
+      setExtras(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
-    const [j, ex] = await Promise.all([getJourneyWithRefsById(db, id), getJourneyExtras(db, id)]);
-    setJourney(j ?? null);
-    setExtras(ex);
-    setLoading(false);
+    try {
+      const [j, ex] = await Promise.all([getJourneyWithRefsById(db, id), getJourneyExtras(db, id)]);
+      setJourney(j ?? null);
+      setExtras(ex);
+    } catch {
+      // A DB read failure must not hang on the spinner forever — fall back
+      // to the not-found state so the user keeps a way back.
+      setJourney(null);
+      setExtras(null);
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
   useEffect(() => {
@@ -216,9 +231,30 @@ export default function JourneyDetailScreen() {
   if (!journey) {
     return (
       <View className="flex-1 items-center justify-center bg-background-light dark:bg-background-dark px-6">
-        <Text className="text-lg text-text-muted-light dark:text-text-muted">
+        <Stack.Screen
+          options={{
+            headerTransparent: true,
+            headerTitle: '',
+            headerLeft: () => (
+              <Pressable
+                onPress={() => router.back()}
+                hitSlop={12}
+                className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
+              >
+                <Ionicons name="chevron-back" size={22} color="white" />
+              </Pressable>
+            ),
+          }}
+        />
+        <Text className="mb-4 text-lg text-text-muted-light dark:text-text-muted">
           {t('journey.detail_not_found')}
         </Text>
+        <Pressable
+          onPress={() => router.back()}
+          className="rounded-full bg-primary px-6 py-3 active:opacity-80"
+        >
+          <Text className="text-base font-semibold text-white">{t('common.back')}</Text>
+        </Pressable>
       </View>
     );
   }

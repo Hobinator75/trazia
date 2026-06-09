@@ -2,10 +2,11 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { db } from '@/db/client';
-import { listJourneysWithRefs, type JourneyWithRefs } from '@/db/repositories/journey.repository';
-import { achievementUnlocks, locations, operators } from '@/db/schema';
+import { type JourneyWithRefs } from '@/db/repositories/journey.repository';
 import { aggregateStatsMemo, type Stats, type StatsRefs } from '@/lib/stats';
 import { useAchievementStore } from '@/stores/achievementStore';
+
+import { loadStatsSnapshot } from './statsData';
 
 export interface StatsData {
   journeys: JourneyWithRefs[];
@@ -15,6 +16,7 @@ export interface StatsData {
   unlockedAtById: Map<string, Date | null>;
   triggeringJourneyById: Map<string, string | null>;
   loading: boolean;
+  error: Error | null;
   reload: () => Promise<void>;
 }
 
@@ -27,32 +29,22 @@ export function useStatsData(): StatsData {
     new Map(),
   );
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [allJourneys, allLocations, allOperators, allUnlocks] = await Promise.all([
-        listJourneysWithRefs(db),
-        db.select().from(locations),
-        db.select().from(operators),
-        db.select().from(achievementUnlocks),
-      ]);
-      setJourneys(allJourneys);
-      setRefs({
-        locationsById: new Map(allLocations.map((l) => [l.id, { id: l.id, country: l.country }])),
-        operatorsById: new Map(allOperators.map((o) => [o.id, { id: o.id, name: o.name }])),
-      });
-      const ids = new Set<string>();
-      const unlockedAt = new Map<string, Date | null>();
-      const triggering = new Map<string, string | null>();
-      for (const u of allUnlocks) {
-        ids.add(u.achievementId);
-        unlockedAt.set(u.achievementId, u.unlockedAt ?? null);
-        triggering.set(u.achievementId, u.triggeringJourneyId ?? null);
-      }
-      setUnlockedIds(ids);
-      setUnlockedAtById(unlockedAt);
-      setTriggeringJourneyById(triggering);
+      const snapshot = await loadStatsSnapshot(db);
+      setJourneys(snapshot.journeys);
+      setRefs(snapshot.refs);
+      setUnlockedIds(snapshot.unlockedIds);
+      setUnlockedAtById(snapshot.unlockedAtById);
+      setTriggeringJourneyById(snapshot.triggeringJourneyById);
+      setError(null);
+    } catch (e) {
+      // Surface the failure as state instead of letting the rejection float
+      // up as an unhandled promise rejection (which crashed the stats screen).
+      setError(e instanceof Error ? e : new Error(String(e)));
     } finally {
       setLoading(false);
     }
@@ -83,6 +75,7 @@ export function useStatsData(): StatsData {
     unlockedAtById,
     triggeringJourneyById,
     loading,
+    error,
     reload,
   };
 }

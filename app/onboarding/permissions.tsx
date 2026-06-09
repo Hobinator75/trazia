@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,33 +7,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { colors } from '@/theme/colors';
 
+// Final onboarding step. The earlier notification "permission" affordance was
+// removed: expo-notifications is not installed, so the button only ran a 300ms
+// no-op while implying the user had enabled push notifications. Rather than
+// ship a dead, misleading control we keep this as an honest data/privacy
+// summary that finishes onboarding. Re-add a real
+// Notifications.requestPermissionsAsync() flow here once expo-notifications
+// (and the push entitlement) actually land.
 export default function OnboardingPermissionsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const finish = useOnboardingStore((s) => s.finish);
-  const [requesting, setRequesting] = useState(false);
 
-  const requestNotificationPermission = async (): Promise<void> => {
-    setRequesting(true);
-    try {
-      // expo-notifications is not installed — once it lands, replace this
-      // stub with Notifications.requestPermissionsAsync(). We deliberately
-      // avoid a hard dependency in CC-3 so the user can ship without push
-      // entitlements until they need them.
-      await new Promise((resolve) => setTimeout(resolve, 300));
-    } finally {
-      setRequesting(false);
-    }
-  };
-
-  const handleEnableNotifications = async (): Promise<void> => {
-    await requestNotificationPermission();
-    await finish();
-    router.replace('/');
-  };
-
-  const handleSkip = async (): Promise<void> => {
+  const handleFinish = async (): Promise<void> => {
     await finish();
     router.replace('/');
   };
@@ -47,20 +33,6 @@ export default function OnboardingPermissionsScreen() {
         </Text>
 
         <View className="mt-6 rounded-3xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-5">
-          <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-              <Ionicons name="notifications-outline" size={20} color={colors.primary} />
-            </View>
-            <Text className="flex-1 text-base font-semibold text-text-dark dark:text-text-light">
-              {t('onboarding.permissions.notifications_title')}
-            </Text>
-          </View>
-          <Text className="mt-3 text-sm text-text-muted-light dark:text-text-muted">
-            {t('onboarding.permissions.notifications_body')}
-          </Text>
-        </View>
-
-        <View className="mt-3 rounded-3xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-5">
           <View className="flex-row items-center gap-3">
             <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary/20">
               <Ionicons name="lock-closed-outline" size={20} color={colors.secondary} />
@@ -77,22 +49,10 @@ export default function OnboardingPermissionsScreen() {
 
       <View className="gap-3 px-6" style={{ paddingBottom: insets.bottom + 16 }}>
         <Pressable
-          onPress={handleEnableNotifications}
-          disabled={requesting}
-          className={`items-center rounded-full py-4 ${
-            requesting ? 'bg-primary/40' : 'bg-primary active:opacity-80'
-          }`}
+          onPress={handleFinish}
+          className="items-center rounded-full bg-primary py-4 active:opacity-80"
         >
-          <Text className="text-base font-semibold text-white">
-            {requesting
-              ? t('onboarding.permissions.please_wait')
-              : t('onboarding.permissions.enable_notifications')}
-          </Text>
-        </Pressable>
-        <Pressable onPress={handleSkip} className="items-center py-3">
-          <Text className="text-sm text-text-muted-light dark:text-text-muted">
-            {t('onboarding.permissions.maybe_later')}
-          </Text>
+          <Text className="text-base font-semibold text-white">{t('common.done')}</Text>
         </Pressable>
       </View>
     </View>

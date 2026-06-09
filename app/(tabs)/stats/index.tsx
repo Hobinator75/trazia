@@ -17,10 +17,22 @@ import { useStatsData } from '@/hooks/useStatsData';
 export default function StatsScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { stats, journeys, refs, unlockedIds, unlockedAtById, loading } = useStatsData();
+  const { stats, journeys, refs, unlockedIds, unlockedAtById, loading, error } = useStatsData();
 
   if (loading && journeys.length === 0) {
     return <LoadingScreen subtitle={t('stats.loading')} />;
+  }
+
+  if (error && journeys.length === 0) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background-light dark:bg-background-dark px-6">
+        <EmptyState
+          icon="alert-circle-outline"
+          title={t('error.db_error')}
+          subtitle={t('error.storage')}
+        />
+      </View>
+    );
   }
 
   return (
