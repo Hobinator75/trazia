@@ -77,7 +77,7 @@ describe('temporary Pro entitlement', () => {
     expect(await mod.isTemporaryEntitlementValid(t0 + 8 * DAY)).toBe(false);
   });
 
-  it('blocks a second grant within the 30-day anti-abuse window', async () => {
+  it('blocks a second grant within the 60-day anti-abuse window', async () => {
     const mod = await import('../temporaryEntitlement');
     const t0 = 1_700_000_000_000;
     await mod.grantTemporaryProEntitlement(7, 'rewarded_ad', t0);
@@ -85,24 +85,28 @@ describe('temporary Pro entitlement', () => {
     // Day 8 — entitlement has expired but the anti-abuse window is still active.
     const onDay8 = await mod.canGrantRewardedTrial(t0 + 8 * DAY);
     expect(onDay8.allowed).toBe(false);
-    expect(onDay8.nextEligibleAt).toBe(t0 + 30 * DAY);
+    expect(onDay8.nextEligibleAt).toBe(t0 + 60 * DAY);
+
+    // Day 59 — still inside the window.
+    const onDay59 = await mod.canGrantRewardedTrial(t0 + 59 * DAY);
+    expect(onDay59.allowed).toBe(false);
 
     const blocked = await mod.grantTemporaryProEntitlement(7, 'rewarded_ad', t0 + 8 * DAY);
     expect(blocked.granted).toBe(false);
     expect(blocked.reason).toBe('anti_abuse');
   });
 
-  it('allows a fresh grant once the 30-day window has elapsed', async () => {
+  it('allows a fresh grant once the 60-day window has elapsed', async () => {
     const mod = await import('../temporaryEntitlement');
     const t0 = 1_700_000_000_000;
     await mod.grantTemporaryProEntitlement(7, 'rewarded_ad', t0);
 
-    const onDay30 = await mod.canGrantRewardedTrial(t0 + 30 * DAY);
-    expect(onDay30.allowed).toBe(true);
+    const onDay60 = await mod.canGrantRewardedTrial(t0 + 60 * DAY);
+    expect(onDay60.allowed).toBe(true);
 
-    const second = await mod.grantTemporaryProEntitlement(7, 'rewarded_ad', t0 + 30 * DAY);
+    const second = await mod.grantTemporaryProEntitlement(7, 'rewarded_ad', t0 + 60 * DAY);
     expect(second.granted).toBe(true);
-    expect(second.entitlement?.grantedAt).toBe(t0 + 30 * DAY);
+    expect(second.entitlement?.grantedAt).toBe(t0 + 60 * DAY);
   });
 
   it('clears the persisted entitlement when requested', async () => {
@@ -145,5 +149,35 @@ describe('Pro status: subscription overrides trial', () => {
     expect(isProActive(t0)).toBe(true);
     // Even after the trial expires the sub keeps Pro active.
     expect(isProActive(t0 + 4 * DAY)).toBe(true);
+  });
+});
+
+describe('canClaimVideoTrial (pure 60-day cooldown gate)', () => {
+  const t0 = 1_700_000_000_000;
+  const WINDOW = 60 * DAY;
+
+  it('is free when never claimed', async () => {
+    const { canClaimVideoTrial } = await import('../temporaryEntitlement');
+    expect(canClaimVideoTrial(null, t0)).toEqual({ allowed: true, daysRemaining: 0 });
+  });
+
+  it('is locked immediately after a claim, with 60 days remaining', async () => {
+    const { canClaimVideoTrial } = await import('../temporaryEntitlement');
+    expect(canClaimVideoTrial(t0, t0)).toEqual({ allowed: false, daysRemaining: 60 });
+  });
+
+  it('counts down whole days remaining mid-window', async () => {
+    const { canClaimVideoTrial } = await import('../temporaryEntitlement');
+    expect(canClaimVideoTrial(t0, t0 + 10 * DAY)).toEqual({ allowed: false, daysRemaining: 50 });
+  });
+
+  it('is still locked one day before the window elapses', async () => {
+    const { canClaimVideoTrial } = await import('../temporaryEntitlement');
+    expect(canClaimVideoTrial(t0, t0 + 59 * DAY)).toEqual({ allowed: false, daysRemaining: 1 });
+  });
+
+  it('is free again exactly 60 days after the claim', async () => {
+    const { canClaimVideoTrial } = await import('../temporaryEntitlement');
+    expect(canClaimVideoTrial(t0, t0 + WINDOW)).toEqual({ allowed: true, daysRemaining: 0 });
   });
 });

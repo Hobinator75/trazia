@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
@@ -10,7 +10,9 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from '@/i18n/config';
 import { showRewardedAd } from '@/lib/ads/rewarded';
 import { adFrequency } from '@/lib/ads/units';
 import {
+  canClaimVideoTrial,
   canGrantRewardedTrial,
+  getTemporaryEntitlement,
   grantTemporaryProEntitlement,
 } from '@/lib/iap/temporaryEntitlement';
 import {
@@ -173,8 +175,22 @@ export default function ProfileScreen() {
   const { isPremium } = useIsPremium();
 
   const [busyRewarded, setBusyRewarded] = useState(false);
+  // Timestamp of the last rewarded-trial claim (from AsyncStorage). Drives the
+  // 60-day cooldown gate; refreshed after a successful claim.
+  const [lastTrialClaimedAt, setLastTrialClaimedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getTemporaryEntitlement().then((e) => {
+      if (!cancelled) setLastTrialClaimedAt(e?.grantedAt ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const trialActive = proTrialUntil !== null && proTrialUntil > Date.now();
+  const videoTrial = canClaimVideoTrial(lastTrialClaimedAt);
 
   const handleNotificationsToggle = async (next: boolean): Promise<void> => {
     if (next) {
@@ -256,14 +272,14 @@ export default function ProfileScreen() {
   const handleRewardedAd = async () => {
     setBusyRewarded(true);
     try {
-      // Anti-abuse: at most one rewarded trial per device per 30 days.
+      // Anti-abuse: at most one rewarded trial per device per 60 days.
       // Check before showing the ad so a blocked user doesn't waste a
       // video impression.
       const status = await canGrantRewardedTrial();
       if (!status.allowed) {
         const days = status.nextEligibleAt
           ? Math.max(1, Math.ceil((status.nextEligibleAt - Date.now()) / (24 * 60 * 60 * 1000)))
-          : 30;
+          : 60;
         showSnackbar(t('profile.trial_used', { days }), { variant: 'info' });
         return;
       }
@@ -275,6 +291,7 @@ export default function ProfileScreen() {
         );
         if (grant.granted && grant.entitlement) {
           setProTrialUntil(grant.entitlement.expiresAt);
+          setLastTrialClaimedAt(grant.entitlement.grantedAt);
           showSnackbar(t('profile.trial_granted', { days: adFrequency.rewardedTrialDays }), {
             variant: 'success',
           });
@@ -412,9 +429,11 @@ export default function ProfileScreen() {
           ) : null}
           <Pressable
             onPress={handleRewardedAd}
-            disabled={busyRewarded || trialActive}
+            disabled={busyRewarded || trialActive || !videoTrial.allowed}
             className={`mt-3 items-center rounded-full py-3 ${
-              busyRewarded || trialActive ? 'bg-warning/40' : 'bg-warning active:opacity-80'
+              busyRewarded || trialActive || !videoTrial.allowed
+                ? 'bg-warning/40'
+                : 'bg-warning active:opacity-80'
             }`}
           >
             <Text className="text-sm font-semibold text-background-dark">
@@ -422,7 +441,9 @@ export default function ProfileScreen() {
                 ? t('profile.trial_loading')
                 : trialActive
                   ? t('profile.trial_already_active')
-                  : t('profile.trial_start')}
+                  : !videoTrial.allowed
+                    ? t('profile.trial_locked', { count: videoTrial.daysRemaining })
+                    : t('profile.trial_start')}
             </Text>
           </Pressable>
         </View>

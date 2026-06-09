@@ -18,6 +18,35 @@ export interface AntiAbuseStatus {
   nextEligibleAt: number | null;
 }
 
+export interface VideoTrialClaimStatus {
+  allowed: boolean;
+  // Whole days until the offer is available again; 0 when allowed.
+  daysRemaining: number;
+}
+
+// Pure cooldown gate for the rewarded-video Pro trial: at most one claim per
+// `windowMs` (default 60 days), measured from the last claim's timestamp.
+// `lastClaimedAt == null` means "never claimed" → allowed. This is the
+// testable core the UI uses to enable/disable the "watch video" offer.
+//
+// IMPORTANT (see audit S-1): this is a CLIENT-SIDE gate only. The last-claim
+// timestamp lives in AsyncStorage with no backend to verify it, so this
+// reduces casual farming but is NOT tamper-proof on a compromised device
+// (clearing app storage / reinstalling resets the window).
+export function canClaimVideoTrial(
+  lastClaimedAt: number | null,
+  now: number = Date.now(),
+  windowMs: number = adFrequency.rewardedTrialAntiAbuseWindowMs,
+): VideoTrialClaimStatus {
+  if (lastClaimedAt == null) return { allowed: true, daysRemaining: 0 };
+  const nextEligibleAt = lastClaimedAt + windowMs;
+  if (now >= nextEligibleAt) return { allowed: true, daysRemaining: 0 };
+  return {
+    allowed: false,
+    daysRemaining: Math.max(1, Math.ceil((nextEligibleAt - now) / DAY_MS)),
+  };
+}
+
 const isShape = (value: unknown): value is TemporaryEntitlement => {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
@@ -78,10 +107,10 @@ export async function isTemporaryEntitlementValid(now: number = Date.now()): Pro
 }
 
 // Anti-abuse: at most one rewarded trial per device per
-// `adFrequency.rewardedTrialAntiAbuseWindowMs` (30 days). The window is
+// `adFrequency.rewardedTrialAntiAbuseWindowMs` (60 days). The window is
 // measured from the most recent grant's `grantedAt`, so a user who burns
-// through a 7-day trial still has to wait the remaining 23 days before
-// they can earn another.
+// through a 7-day trial still has to wait the remaining 53 days before
+// they can earn another. Storage-backed wrapper around `canClaimVideoTrial`.
 export async function canGrantRewardedTrial(
   now: number = Date.now(),
   windowMs: number = adFrequency.rewardedTrialAntiAbuseWindowMs,

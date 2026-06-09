@@ -57,6 +57,6 @@ describe('AdMob unit selection', () => {
     expect(mod.adFrequency.newInstallGraceMs).toBe(60 * 1000);
     expect(mod.adFrequency.rewardedTrialDays).toBe(7);
     expect(mod.adFrequency.rewardedTrialItem).toBe('Trazia Pro days');
-    expect(mod.adFrequency.rewardedTrialAntiAbuseWindowMs).toBe(30 * 24 * 60 * 60 * 1000);
+    expect(mod.adFrequency.rewardedTrialAntiAbuseWindowMs).toBe(60 * 24 * 60 * 60 * 1000);
   });
 });

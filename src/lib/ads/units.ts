@@ -95,5 +95,6 @@ export const adFrequency = {
   newInstallGraceMs: 60 * 1000,
   rewardedTrialDays: 7,
   rewardedTrialItem: 'Trazia Pro days',
-  rewardedTrialAntiAbuseWindowMs: 30 * 24 * 60 * 60 * 1000,
+  // One rewarded 7-day Pro trial per 60 days (anti-farming cooldown).
+  rewardedTrialAntiAbuseWindowMs: 60 * 24 * 60 * 60 * 1000,
 } as const;
