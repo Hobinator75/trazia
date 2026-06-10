@@ -83,3 +83,8 @@ export const TIER_STYLES: Record<AchievementTier, TierStyle> = {
 
 export const tierStyle = (tier: AchievementTier | undefined): TierStyle =>
   TIER_STYLES[tier ?? 'bronze'];
+
+// i18n key for the tier name (the hardcoded `label` field is German-only;
+// use `t(tierLabelKey(tier))` in UI so English users don't see "Silber").
+export const tierLabelKey = (tier: AchievementTier | undefined): string =>
+  `achievement.tier_${tier ?? 'bronze'}`;

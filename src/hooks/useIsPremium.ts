@@ -40,8 +40,22 @@ export function useIsPremium(): PremiumState {
   const hydrating = usePremiumStore((s) => s.hydrating);
 
   useEffect(() => {
-    void ensureConfigured();
+    // A configure failure must not become an unhandled rejection (audit B-9);
+    // the store simply stays in its safe "not premium" default.
+    ensureConfigured().catch(() => undefined);
   }, []);
+
+  // Re-render at the trial-expiry instant: without this, ad-free/Pro
+  // persisted past expiry until the next unrelated render (audit B-18).
+  useEffect(() => {
+    if (proTrialUntil === null) return;
+    const remaining = proTrialUntil - Date.now();
+    if (remaining <= 0) return;
+    const timer = setTimeout(() => {
+      usePremiumStore.getState().setProTrialUntil(null);
+    }, remaining + 250);
+    return () => clearTimeout(timer);
+  }, [proTrialUntil]);
 
   const trialActive = proTrialUntil !== null && proTrialUntil > Date.now();
   return {

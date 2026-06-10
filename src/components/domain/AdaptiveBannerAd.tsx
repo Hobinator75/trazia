@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useIsPremium } from '@/hooks/useIsPremium';
-import { configureAds } from '@/lib/ads';
+import { configureAds, ensureConsent } from '@/lib/ads';
 import { adUnits } from '@/lib/ads/units';
 
 type GMA = typeof import('react-native-google-mobile-ads');
@@ -22,13 +22,16 @@ export function AdaptiveBannerAd({ reservedHeight = 56 }: AdaptiveBannerAdProps)
     if (isAdFree) return;
     let cancelled = false;
     (async () => {
-      const { available } = await configureAds();
-      if (!available) return;
       try {
+        const { available } = await configureAds();
+        if (!available) return;
+        // GDPR/UMP gate: don't render an ad view without consent (audit S-4).
+        const consent = await ensureConsent();
+        if (!consent.canRequestAds) return;
         const mod = await import('react-native-google-mobile-ads');
         if (!cancelled) setSdk(mod);
       } catch {
-        // Native module missing — keep silent.
+        // Native module missing — keep silent (audit B-9).
       }
     })();
     return () => {

@@ -2,6 +2,7 @@ import { and, eq, or, sql } from 'drizzle-orm';
 
 import type { TransportMode } from '@/types/domain-types';
 
+import { escapeLikePattern } from './likeEscape';
 import { type Vehicle, vehicles } from '../schema';
 import type { DrizzleDb } from '../types';
 
@@ -16,24 +17,25 @@ export async function searchVehicles(
   if (!trimmed) return [];
 
   const lower = trimmed.toLowerCase();
-  const startsWith = `${lower}%`;
-  const contains = `%${lower}%`;
+  const escaped = escapeLikePattern(lower);
+  const startsWith = `${escaped}%`;
+  const contains = `%${escaped}%`;
 
   const rank = sql<number>`
     CASE
       WHEN LOWER(${vehicles.code}) = ${lower} THEN 0
       WHEN LOWER(${vehicles.model}) = ${lower} THEN 0
-      WHEN LOWER(${vehicles.code}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${vehicles.model}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${vehicles.manufacturer}) LIKE ${startsWith} THEN 2
+      WHEN LOWER(${vehicles.code}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${vehicles.model}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${vehicles.manufacturer}) LIKE ${startsWith} ESCAPE '\\' THEN 2
       ELSE 3
     END
   `;
 
   const matches = or(
-    sql`LOWER(${vehicles.code}) LIKE ${contains}`,
-    sql`LOWER(${vehicles.model}) LIKE ${contains}`,
-    sql`LOWER(${vehicles.manufacturer}) LIKE ${contains}`,
+    sql`LOWER(${vehicles.code}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${vehicles.model}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${vehicles.manufacturer}) LIKE ${contains} ESCAPE '\\'`,
   );
 
   const where = mode ? and(matches, eq(vehicles.mode, mode)) : matches;

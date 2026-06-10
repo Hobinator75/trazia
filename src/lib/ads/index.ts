@@ -56,7 +56,9 @@ export async function ensureConsent(): Promise<UmpStatus> {
     ) {
       const result = await sdk.AdsConsent.loadAndShowConsentFormIfRequired();
       lastConsentResult = {
-        canRequestAds: result.status === sdk.AdsConsentStatus.OBTAINED,
+        canRequestAds:
+          result.status === sdk.AdsConsentStatus.OBTAINED ||
+          result.status === sdk.AdsConsentStatus.NOT_REQUIRED,
       };
       return lastConsentResult;
     }

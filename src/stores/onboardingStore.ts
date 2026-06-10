@@ -32,8 +32,18 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   setSelectedModes: (selectedModes) => set({ selectedModes }),
 
   finish: async () => {
+    // Optimistic set so navigation into the app proceeds no matter what.
+    // If the persist fails (rare), we deliberately do NOT throw — blocking
+    // the user on the onboarding screen is worse than re-onboarding on the
+    // next launch (audit B-22, graceful-degradation variant).
     set({ completed: true });
-    await AsyncStorage.setItem(STORAGE_KEY, 'true');
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, 'true');
+    } catch (err) {
+      if (typeof __DEV__ !== 'undefined' && __DEV__) {
+        console.warn('[onboarding] persisting completion failed', err);
+      }
+    }
   },
 
   reset: async () => {

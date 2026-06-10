@@ -52,7 +52,7 @@ describe('AdMob unit selection', () => {
   it('exports the frequency-cap config used by controllers', async () => {
     const mod = await import('../units');
     expect(mod.adFrequency.interstitialEveryNthInsert).toBe(5);
-    expect(mod.adFrequency.interstitialMinIntervalMs).toBe(90 * 1000);
+    expect(mod.adFrequency.interstitialMinIntervalMs).toBe(5 * 60 * 1000);
     expect(mod.adFrequency.nativeEveryNthRow).toBe(10);
     expect(mod.adFrequency.newInstallGraceMs).toBe(60 * 1000);
     expect(mod.adFrequency.rewardedTrialDays).toBe(7);

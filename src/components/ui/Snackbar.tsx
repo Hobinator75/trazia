@@ -35,12 +35,19 @@ export function Snackbar() {
     if (!current) return;
     translateY.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
     opacity.value = withTiming(1, { duration: 220 });
+    // Both timers are tracked and cleared: the inner dismiss timer used to
+    // survive a re-show during the exit animation and dismissed the *newer*
+    // snackbar (audit B-3).
+    let innerTimer: ReturnType<typeof setTimeout> | null = null;
     const timer = setTimeout(() => {
       translateY.value = withTiming(120, { duration: 200 });
       opacity.value = withTiming(0, { duration: 200 });
-      setTimeout(dismiss, 220);
+      innerTimer = setTimeout(dismiss, 220);
     }, current.durationMs);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (innerTimer) clearTimeout(innerTimer);
+    };
   }, [current, dismiss, translateY, opacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({

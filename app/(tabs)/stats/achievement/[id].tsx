@@ -13,7 +13,7 @@ import { eq } from 'drizzle-orm';
 
 import { loadAchievements } from '@/lib/achievements/engine';
 import { getLocalizedAchievement } from '@/lib/achievements/localize';
-import { tierStyle } from '@/lib/achievements/tier';
+import { tierLabelKey, tierStyle } from '@/lib/achievements/tier';
 import type { Achievement } from '@/lib/achievements/types';
 import { formatTimestamp, journeyTitle } from '@/lib/journeys/format';
 import { colors } from '@/theme/colors';
@@ -79,7 +79,7 @@ export default function AchievementDetailScreen() {
   }
   if (!achievement) {
     return (
-      <View className="flex-1 items-center justify-center bg-background-light dark:bg-background-dark px-6">
+      <View className="flex-1 items-center justify-center bg-background-light px-6 dark:bg-background-dark">
         <Text className="text-lg text-text-muted-light dark:text-text-muted">
           {t('achievement.not_found')}
         </Text>
@@ -137,7 +137,7 @@ export default function AchievementDetailScreen() {
               className="mt-3 text-xs font-semibold uppercase tracking-widest"
               style={{ color: tier.textOnPrimary }}
             >
-              {tier.label}
+              {t(tierLabelKey(achievement.tier))}
             </Text>
             <Text
               className="px-6 text-center text-3xl font-bold"
@@ -154,7 +154,7 @@ export default function AchievementDetailScreen() {
           </View>
         </View>
 
-        <View className="mx-4 my-4 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+        <View className="mx-4 my-4 rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
           <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
             {t('achievement.status')}
           </Text>
@@ -173,7 +173,7 @@ export default function AchievementDetailScreen() {
 
         {triggeringJourney ? (
           <Link href={{ pathname: '/journeys/[id]', params: { id: triggeringJourney.id } }} asChild>
-            <Pressable className="mx-4 flex-row items-center justify-between rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4 active:opacity-80">
+            <Pressable className="mx-4 flex-row items-center justify-between rounded-2xl border border-border-light bg-surface-light p-4 active:opacity-80 dark:border-border-dark dark:bg-surface-dark">
               <View className="flex-1">
                 <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
                   {t('achievement.triggered_by')}

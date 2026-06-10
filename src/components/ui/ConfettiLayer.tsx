@@ -17,8 +17,12 @@ const BURST_LIFETIME_MS = 2200;
 export function ConfettiLayer() {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const nextId = useRef(1);
+  // Burst-expiry timers are tracked so unmount can clear them — otherwise
+  // the 2.2s timeout fires setState on an unmounted component (audit B-2).
+  const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   useEffect(() => {
+    const pending = timers.current;
     const unsubscribe = useAchievementStore.getState().addListener((unlock) => {
       const achievement = loadAchievements().find((a) => a.id === unlock.achievementId);
       const tier = tierStyle(achievement?.tier);
@@ -28,11 +32,17 @@ export function ConfettiLayer() {
         colors: tier.palette,
       };
       setBursts((prev) => [...prev, burst]);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        pending.delete(timer);
         setBursts((prev) => prev.filter((b) => b.id !== burst.id));
       }, BURST_LIFETIME_MS);
+      pending.add(timer);
     });
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      pending.forEach((timer) => clearTimeout(timer));
+      pending.clear();
+    };
   }, []);
 
   if (bursts.length === 0) return null;

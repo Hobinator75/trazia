@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { IMPRINT_DE, IMPRINT_EN, PRIVACY_POLICY_DE, TERMS_DE, resolveImprint } from '../content';
+import {
+  IMPRINT_DE,
+  IMPRINT_EN,
+  PRIVACY_POLICY_DE,
+  PRIVACY_POLICY_EN,
+  TERMS_DE,
+  resolveImprint,
+  resolvePrivacyPolicy,
+} from '../content';
 
 describe('legal content (DE)', () => {
   it('privacy policy mentions every embedded SDK by name', () => {
@@ -74,5 +82,40 @@ describe('legal content (DE)', () => {
     expect(resolveImprint('fr-FR')).toBe(IMPRINT_EN);
     expect(resolveImprint(null)).toBe(IMPRINT_EN);
     expect(resolveImprint(undefined)).toBe(IMPRINT_EN);
+  });
+});
+
+describe('legal content (EN privacy policy)', () => {
+  it('mentions every embedded SDK / data stream by name', () => {
+    expect(PRIVACY_POLICY_EN).not.toContain('Sentry');
+    expect(PRIVACY_POLICY_EN).toContain('PostHog');
+    expect(PRIVACY_POLICY_EN).toContain('AdMob');
+    expect(PRIVACY_POLICY_EN).toContain('RevenueCat');
+    expect(PRIVACY_POLICY_EN).toContain('Photon');
+    expect(PRIVACY_POLICY_EN).toContain('OpenStreetMap');
+  });
+
+  it('clarifies the ATT/IDFA stance like the DE version', () => {
+    expect(PRIVACY_POLICY_EN).toContain('ATT');
+    expect(PRIVACY_POLICY_EN).toContain('IDFA');
+  });
+
+  it('routes contact through info@trazia.app', () => {
+    expect(PRIVACY_POLICY_EN).toContain('info@trazia.app');
+    expect(PRIVACY_POLICY_EN).not.toContain('tim.hobrlant@gmail.com');
+  });
+
+  it('both policies disclose the Photon autocomplete stream', () => {
+    expect(PRIVACY_POLICY_DE).toContain('Photon');
+    expect(PRIVACY_POLICY_DE).toContain('photon.komoot.io');
+    expect(PRIVACY_POLICY_EN).toContain('photon.komoot.io');
+  });
+
+  it('resolvePrivacyPolicy returns DE for de* locales and EN otherwise', () => {
+    expect(resolvePrivacyPolicy('de')).toBe(PRIVACY_POLICY_DE);
+    expect(resolvePrivacyPolicy('de-AT')).toBe(PRIVACY_POLICY_DE);
+    expect(resolvePrivacyPolicy('en-US')).toBe(PRIVACY_POLICY_EN);
+    expect(resolvePrivacyPolicy('fr-FR')).toBe(PRIVACY_POLICY_EN);
+    expect(resolvePrivacyPolicy(null)).toBe(PRIVACY_POLICY_EN);
   });
 });

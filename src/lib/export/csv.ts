@@ -4,6 +4,8 @@ import * as Sharing from 'expo-sharing';
 import { db } from '@/db/client';
 import { listJourneysWithRefs } from '@/db/repositories/journey.repository';
 
+import { csvCell } from './csvCell';
+
 const HEADER = [
   'id',
   'mode',
@@ -23,12 +25,6 @@ const HEADER = [
   'duration_minutes',
   'notes',
 ];
-
-const csvCell = (value: unknown): string => {
-  if (value === null || value === undefined) return '';
-  const str = String(value).replace(/\r?\n/g, ' ');
-  return /[",;]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-};
 
 export async function exportCsv(): Promise<{ uri: string; rows: number }> {
   const journeys = await listJourneysWithRefs(db);

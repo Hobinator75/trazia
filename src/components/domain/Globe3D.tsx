@@ -3,12 +3,7 @@ import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber/native';
 import { Asset } from 'expo-asset';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image as RNImage,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Image as RNImage, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as THREE from 'three';
 
@@ -256,6 +251,11 @@ export function Globe3D({ journeys }: Globe3DProps) {
   const lastPan = useRef({ x: 0, y: 0 });
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // The texture is also tracked in a ref so the unmount cleanup can release
+  // its GPU upload — previously only the cancelled-before-set path disposed
+  // it and a normal unmount leaked the GL resource (audit B-17).
+  const textureRef = useRef<THREE.Texture | null>(null);
+
   useEffect(() => {
     let cancelled = false;
     buildEarthTexture()
@@ -264,6 +264,7 @@ export function Globe3D({ journeys }: Globe3DProps) {
           tex.dispose();
           return;
         }
+        textureRef.current = tex;
         setTexture(tex);
       })
       .catch((err: unknown) => {
@@ -274,6 +275,10 @@ export function Globe3D({ journeys }: Globe3DProps) {
     return () => {
       cancelled = true;
       if (resumeTimer.current) clearTimeout(resumeTimer.current);
+      if (textureRef.current) {
+        textureRef.current.dispose();
+        textureRef.current = null;
+      }
     };
   }, []);
 
@@ -316,7 +321,7 @@ export function Globe3D({ journeys }: Globe3DProps) {
 
   if (textureError) {
     return (
-      <View className="flex-1 items-center justify-center bg-background-light dark:bg-background-dark p-6">
+      <View className="flex-1 items-center justify-center bg-background-light p-6 dark:bg-background-dark">
         <Text className="text-center text-sm text-danger">{textureError}</Text>
       </View>
     );

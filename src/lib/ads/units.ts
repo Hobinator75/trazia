@@ -90,7 +90,10 @@ export const isUsingTestUnits = !isProductionBuild();
 // dashboards reference the same numbers.
 export const adFrequency = {
   interstitialEveryNthInsert: 5,
-  interstitialMinIntervalMs: 90 * 1000,
+  // 5 minutes — matches the behaviour users have had since 1.1.x. The
+  // interstitial controller imports this value (it used to hardcode its
+  // own diverging copy, audit B-6).
+  interstitialMinIntervalMs: 5 * 60 * 1000,
   nativeEveryNthRow: 10,
   newInstallGraceMs: 60 * 1000,
   rewardedTrialDays: 7,

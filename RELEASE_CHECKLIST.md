@@ -2,40 +2,33 @@
 
 Vor jedem Store-Submit alle Punkte abhaken. Ergänzungen gerne via PR.
 
-## ⚠️ Hard-Stops vor erstem Production-Build
+## ⚠️ Hard-Stops vor Production-Submit (Stand 1.1.4, 2026-06-10)
 
-Diese Punkte sind nach dem Audit-Fix-Pass **noch offen** und blockieren den
-Production-Submit, wenn nicht vorher erledigt:
+Erledigt (nicht mehr blockierend):
 
-- [ ] **AdMob-Production-IDs (BLOCKING).** `src/lib/ads/units.ts` und
-      `app.json:plugins.react-native-google-mobile-ads.{ios,android}AppId`
-      zeigen aktuell auf Google's Sample-Test-IDs (`ca-app-pub-3940256099942544~…`).
-      Vor dem ersten Production-Build durch echte IDs ersetzen, idealerweise
-      über EAS-Secrets — sonst sieht der User „Test Ad" und kein Cent fließt.
-- [ ] **App Privacy Details auf App Store Connect eingetragen** (Tim macht
-      manuell vor Submit). Datenkategorien und Drittanbieter müssen mit
-      `docs/privacy-policy-de.md` / `docs/privacy-policy-en.md`
-      übereinstimmen (Sentry, PostHog, AdMob, RevenueCat).
-- [ ] **Privacy-Manifests aller SDKs verifiziert.** Nach dem ersten
-      EAS-Build über Xcode → Privacy Report Tool prüfen, dass keine
-      undokumentierten Reasons / Required-Reason-APIs verwendet werden.
-- [ ] **Datenschutzerklärung ist auf trazia.com/privacy verfügbar**
-      (Tim macht manuell). Beide Sprachen (DE/EN) auf den Stand von
-      `docs/privacy-policy-{de,en}.md` bringen.
-- [ ] **Sentry-Account anlegen + DSN setzen.** `app.json:plugins.@sentry/react-native/expo`
-      hat `organization: "trazia"` / `project: "trazia"` als Platzhalter; ohne
-      `SENTRY_AUTH_TOKEN` als EAS-Secret skipt das Plugin den Source-Map-
-      Upload still (Build geht durch, keine Symbolicate-Fähigkeit). Für echte
-      Crash-Reports: Org/Project bei sentry.io anlegen, `EXPO_PUBLIC_SENTRY_DSN`
-      und `SENTRY_AUTH_TOKEN` als EAS-Secrets hinterlegen.
-- [ ] **Apple Developer Account einrichten + ASC App ID + Apple Team ID setzen.**
-      `eas.json:submit.{preview,production}.ios.ascAppId` und `appleTeamId`
-      sind aktuell leere Strings. Vor `eas submit --profile production`
-      ausfüllen.
-- [ ] **Echte Bahnhof-Daten erweitern.** `assets/static/train_stations.json`
-      enthält 124 Stationen (Europa-Schwerpunkt + JP/US-Top-10). Außerhalb
-      Europa kann der User nicht suchen. Post-Launch-TODO: per Overpass-API
-      auf 5–10k Stationen ausbauen, oder kuratierte Listen-Erweiterung.
+- [x] AdMob-Production-IDs — `units.ts` trägt echte `pub-6316860881127013`-Units,
+      `app.json` die echten App-IDs. Test-Units nur noch wenn
+      `EXPO_PUBLIC_ENV !== 'production'`.
+- [x] Apple Developer / ASC — Team `J5PLN5P9Z2`, ASC App ID `6768260091`,
+      Upload läuft über `npm run submit` (build-testflight.sh + altool).
+- [x] Sentry — bewusst NICHT integriert (No-op-Stub, Policy sagt „keine
+      Crash-Reports"). Erst integrieren, wenn Datenschutzerklärung
+      aktualisiert wird (14-Tage-Ankündigung!).
+
+Noch offen (Tim, manuell):
+
+- [ ] **App Privacy Details in App Store Connect aktualisieren.** Neu seit
+      1.1.3: **Photon/komoot-Orts-Autocomplete** — getippter Suchtext geht an
+      photon.komoot.io (Kategorie: „Suchverlauf"/Search History, nicht mit
+      Identität verknüpft, kein Tracking). Plus wie gehabt: AdMob (Werbung),
+      PostHog (opt-in Analytics), RevenueCat (Käufe).
+- [ ] **Datenschutzerklärung auf trazia.com/privacy** auf Stand von
+      `docs/privacy-policy-{de,en}.md` bringen (beide Juni-2026-Fassungen,
+      inkl. Photon-Abschnitt).
+- [ ] **Privacy-Manifests verifizieren**: nach Build in Xcode → Privacy
+      Report prüfen.
+- [ ] **Post-Launch:** Bahnhof-Daten erweitern (aktuell 124 Stationen,
+      Europa-Schwerpunkt).
 
 ## DB-Migrationen (jeder Release)
 

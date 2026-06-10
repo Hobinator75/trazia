@@ -42,5 +42,11 @@ export const useAchievementStore = create<AchievementStoreState>((set, get) => (
     get().listeners.delete(listener);
   },
 
-  reset: () => set({ unlocks: [], listeners: new Set<AchievementListener>() }),
+  // Clears the existing Set instead of swapping in a new one — components
+  // hold unsubscribe closures bound to the original Set, and replacing it
+  // orphaned live listeners (audit B-19, latent).
+  reset: () => {
+    get().listeners.clear();
+    set({ unlocks: [] });
+  },
 }));

@@ -53,6 +53,16 @@ const parseInline = (line: string): InlinePart[] => {
   return parts.length > 0 ? parts : [{ text: line }];
 };
 
+// Defensive scheme allowlist (audit S-10): current sources are static legal
+// copy, but if user-authored markdown ever reaches this renderer a
+// javascript:/tel:/file: link must not open.
+const ALLOWED_LINK_RE = /^(https:|mailto:)/i;
+
+const openLink = (href: string): void => {
+  if (!ALLOWED_LINK_RE.test(href)) return;
+  Linking.openURL(href).catch(() => undefined);
+};
+
 const renderInline = (parts: InlinePart[]): React.ReactNode =>
   parts.map((part, idx) => {
     if (part.link) {
@@ -60,7 +70,7 @@ const renderInline = (parts: InlinePart[]): React.ReactNode =>
         <Text
           key={idx}
           onPress={() => {
-            void Linking.openURL(part.link!);
+            openLink(part.link!);
           }}
           style={{ color: colors.primary, textDecorationLine: 'underline' }}
         >
@@ -113,21 +123,30 @@ export function Markdown({ source }: MarkdownProps) {
     if (line.startsWith('### ')) {
       flushBullets();
       out.push(
-        <Text key={`h3-${key++}`} className="mt-4 text-base font-semibold text-text-dark dark:text-text-light">
+        <Text
+          key={`h3-${key++}`}
+          className="mt-4 text-base font-semibold text-text-dark dark:text-text-light"
+        >
           {renderInline(parseInline(line.slice(4)))}
         </Text>,
       );
     } else if (line.startsWith('## ')) {
       flushBullets();
       out.push(
-        <Text key={`h2-${key++}`} className="mt-5 text-xl font-bold text-text-dark dark:text-text-light">
+        <Text
+          key={`h2-${key++}`}
+          className="mt-5 text-xl font-bold text-text-dark dark:text-text-light"
+        >
           {renderInline(parseInline(line.slice(3)))}
         </Text>,
       );
     } else if (line.startsWith('# ')) {
       flushBullets();
       out.push(
-        <Text key={`h1-${key++}`} className="mt-2 text-3xl font-bold text-text-dark dark:text-text-light">
+        <Text
+          key={`h1-${key++}`}
+          className="mt-2 text-3xl font-bold text-text-dark dark:text-text-light"
+        >
           {renderInline(parseInline(line.slice(2)))}
         </Text>,
       );
@@ -136,7 +155,10 @@ export function Markdown({ source }: MarkdownProps) {
     } else {
       flushBullets();
       out.push(
-        <Text key={`p-${key++}`} className="mt-2 text-base leading-6 text-text-dark dark:text-text-light">
+        <Text
+          key={`p-${key++}`}
+          className="mt-2 text-base leading-6 text-text-dark dark:text-text-light"
+        >
           {renderInline(parseInline(line))}
         </Text>,
       );

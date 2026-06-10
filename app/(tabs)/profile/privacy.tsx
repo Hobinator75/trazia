@@ -1,14 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Markdown } from '@/components/ui/Markdown';
-import { PRIVACY_POLICY_DE } from '@/lib/legal/content';
+import { resolvePrivacyPolicy } from '@/lib/legal/content';
 
-// Privacy policy is intentionally German-only until a vetted translation
-// is delivered — auto-translating legal text would create liability. The
-// English imprint covers the § 5 TMG block users actually need to see.
+// Locale-aware: German users get the canonical DE policy, everyone else the
+// EN version. Both are maintained in lib/legal/content.ts and mirrored in
+// docs/privacy-policy-{de,en}.md — keep them in sync.
 export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
+  const { i18n } = useTranslation();
   return (
     <ScrollView
       className="flex-1 bg-background-light dark:bg-background-dark"
@@ -18,7 +20,7 @@ export default function PrivacyScreen() {
         paddingBottom: insets.bottom + 32,
       }}
     >
-      <Markdown source={PRIVACY_POLICY_DE} />
+      <Markdown source={resolvePrivacyPolicy(i18n.language)} />
     </ScrollView>
   );
 }

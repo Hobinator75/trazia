@@ -65,6 +65,10 @@ export function EntitySearchModal<T>({
       try {
         const out = await search(query);
         if (!cancelled) setResults(out);
+      } catch {
+        // A failed lookup degrades to "no results" instead of floating an
+        // unhandled rejection (audit B-9).
+        if (!cancelled) setResults([]);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -86,7 +90,7 @@ export function EntitySearchModal<T>({
         className="flex-1 bg-background-light dark:bg-background-dark"
         style={{ paddingTop: insets.top }}
       >
-        <View className="flex-row items-center gap-3 border-b border-border-light dark:border-border-dark px-4 py-3">
+        <View className="flex-row items-center gap-3 border-b border-border-light px-4 py-3 dark:border-border-dark">
           <Pressable onPress={onClose} hitSlop={8}>
             <Ionicons name="close" size={24} color={palette.text} />
           </Pressable>
@@ -101,7 +105,7 @@ export function EntitySearchModal<T>({
             placeholder={effectivePlaceholder}
             placeholderTextColor={colors.text.muted}
             autoFocus
-            className="rounded-xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-3 py-3 text-base text-text-dark dark:text-text-light"
+            className="rounded-xl border border-border-light bg-surface-light px-3 py-3 text-base text-text-dark dark:border-border-dark dark:bg-surface-dark dark:text-text-light"
           />
         </View>
         {loading ? <ActivityIndicator color={colors.primary} className="my-4" /> : null}
@@ -121,7 +125,7 @@ export function EntitySearchModal<T>({
                 onSelect(item.raw);
                 onClose();
               }}
-              className="border-b border-border-light dark:border-border-dark px-4 py-3 active:bg-surface-light dark:active:bg-surface-dark"
+              className="border-b border-border-light px-4 py-3 active:bg-surface-light dark:border-border-dark dark:active:bg-surface-dark"
             >
               <Text className="text-base font-medium text-text-dark dark:text-text-light">
                 {item.view.primary}

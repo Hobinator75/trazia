@@ -2,6 +2,7 @@ import { and, eq, or, sql } from 'drizzle-orm';
 
 import type { TransportMode } from '@/types/domain-types';
 
+import { escapeLikePattern } from './likeEscape';
 import { type Operator, operators } from '../schema';
 import type { DrizzleDb } from '../types';
 
@@ -16,22 +17,23 @@ export async function searchOperators(
   if (!trimmed) return [];
 
   const lower = trimmed.toLowerCase();
-  const startsWith = `${lower}%`;
-  const contains = `%${lower}%`;
+  const escaped = escapeLikePattern(lower);
+  const startsWith = `${escaped}%`;
+  const contains = `%${escaped}%`;
 
   const rank = sql<number>`
     CASE
       WHEN LOWER(${operators.code}) = ${lower} THEN 0
       WHEN LOWER(${operators.name}) = ${lower} THEN 0
-      WHEN LOWER(${operators.code}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${operators.name}) LIKE ${startsWith} THEN 1
+      WHEN LOWER(${operators.code}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${operators.name}) LIKE ${startsWith} ESCAPE '\\' THEN 1
       ELSE 2
     END
   `;
 
   const matches = or(
-    sql`LOWER(${operators.name}) LIKE ${contains}`,
-    sql`LOWER(${operators.code}) LIKE ${contains}`,
+    sql`LOWER(${operators.name}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${operators.code}) LIKE ${contains} ESCAPE '\\'`,
   );
 
   // operators.modes is a JSON array column. SQLite stores it as TEXT, so we

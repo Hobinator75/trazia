@@ -299,6 +299,8 @@
     "tier_silver": "Silber",
     "tier_gold": "Gold",
     "tier_platinum": "Platin",
+    "tier_hidden": "Geheim",
+    "tier_premium": "Premium",
     "filter_all": "Alle",
     "filter_unlocked": "Freigeschaltet",
     "filter_locked": "Verschlossen"

@@ -13,6 +13,7 @@ import {
   vehicles,
 } from '@/db/schema';
 import type { DrizzleDb } from '@/db/types';
+import { isValidIsoDateString } from '@/lib/dates/isoDate';
 import { SNAPSHOT_VERSION, type DbSnapshot } from '@/lib/export/snapshot';
 
 export type RestoreOk = {
@@ -67,6 +68,180 @@ function checkRequiredFields(
       }
     }
   });
+}
+
+// ---------------------------------------------------------------------------
+// Type / enum / domain validation (audit S-2). The presence checks above
+// only catch null/undefined — a snapshot with `lat: "north"`, a non-array
+// `modes` or an out-of-enum `mode` used to pass and silently corrupt the
+// loosely-typed SQLite DB. Each check below skips null/undefined (presence
+// is handled separately, optional columns may legitimately be null).
+// ---------------------------------------------------------------------------
+
+const TRANSPORT_MODES = new Set(['flight', 'train', 'car', 'ship', 'walk', 'bike', 'other']);
+const LOCATION_KINDS = new Set(['airport', 'train_station', 'port', 'address']);
+const MAX_SANE_DISTANCE_KM = 100_000;
+
+interface FieldRule {
+  ok: (v: unknown) => boolean;
+  expect: string;
+}
+
+const isString = (v: unknown): boolean => typeof v === 'string';
+const isFiniteNumber = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+const isBoolean = (v: unknown): boolean => typeof v === 'boolean';
+const isDateLike = (v: unknown): boolean =>
+  v instanceof Date ? !Number.isNaN(v.getTime()) : false;
+
+const stringRule: FieldRule = { ok: isString, expect: 'a string' };
+const dateLikeRule: FieldRule = { ok: isDateLike, expect: 'a valid date' };
+
+const TYPE_RULES: Record<string, Record<string, FieldRule>> = {
+  locations: {
+    id: stringRule,
+    name: stringRule,
+    lat: {
+      ok: (v) => isFiniteNumber(v) && (v as number) >= -90 && (v as number) <= 90,
+      expect: 'a finite number between -90 and 90',
+    },
+    lng: {
+      ok: (v) => isFiniteNumber(v) && (v as number) >= -180 && (v as number) <= 180,
+      expect: 'a finite number between -180 and 180',
+    },
+    type: { ok: (v) => isString(v) && LOCATION_KINDS.has(v as string), expect: 'a location kind' },
+    isSystemSeed: { ok: isBoolean, expect: 'a boolean' },
+  },
+  operators: {
+    id: stringRule,
+    name: stringRule,
+    modes: {
+      ok: (v) => Array.isArray(v) && v.every((m) => TRANSPORT_MODES.has(m as string)),
+      expect: 'an array of transport modes',
+    },
+  },
+  vehicles: {
+    id: stringRule,
+    mode: {
+      ok: (v) => isString(v) && TRANSPORT_MODES.has(v as string),
+      expect: 'a transport mode',
+    },
+  },
+  journeys: {
+    id: stringRule,
+    mode: {
+      ok: (v) => isString(v) && TRANSPORT_MODES.has(v as string),
+      expect: 'a transport mode',
+    },
+    fromLocationId: stringRule,
+    toLocationId: stringRule,
+    date: {
+      ok: (v) => isString(v) && isValidIsoDateString(v as string),
+      expect: 'a valid YYYY-MM-DD date',
+    },
+    distanceKm: {
+      ok: (v) => isFiniteNumber(v) && (v as number) >= 0 && (v as number) <= MAX_SANE_DISTANCE_KM,
+      expect: `a finite number between 0 and ${MAX_SANE_DISTANCE_KM}`,
+    },
+    durationMinutes: {
+      ok: (v) => isFiniteNumber(v) && Number.isInteger(v) && (v as number) >= 0,
+      expect: 'a non-negative integer',
+    },
+    rating: {
+      ok: (v) =>
+        isFiniteNumber(v) && Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 5,
+      expect: 'an integer between 0 and 5',
+    },
+    notes: stringRule,
+    isManualEntry: { ok: isBoolean, expect: 'a boolean' },
+  },
+  journeyCompanions: {
+    journeyId: stringRule,
+    companionName: stringRule,
+  },
+  journeyTags: {
+    journeyId: stringRule,
+    tag: stringRule,
+  },
+  journeyPhotos: {
+    id: stringRule,
+    journeyId: stringRule,
+    photoUri: stringRule,
+  },
+  trips: {
+    id: stringRule,
+    name: stringRule,
+  },
+  tripJourneys: {
+    tripId: stringRule,
+    journeyId: stringRule,
+  },
+  achievementUnlocks: {
+    id: stringRule,
+    achievementId: stringRule,
+    unlockedAt: dateLikeRule,
+  },
+};
+
+function checkFieldTypes(
+  table: keyof typeof TYPE_RULES,
+  rows: readonly Record<string, unknown>[],
+  errors: string[],
+): void {
+  const rules = TYPE_RULES[table] ?? {};
+  rows.forEach((row, idx) => {
+    for (const [field, rule] of Object.entries(rules)) {
+      const v = row[field];
+      if (v === null || v === undefined) continue;
+      if (!rule.ok(v)) {
+        errors.push(`${table} row ${idx} field '${field}' must be ${rule.expect}`);
+      }
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Date revival. `writeBackupFile` serialises Date columns to ISO strings
+// (JSON has no Date type), but `restoreFromBackup` used to JSON.parse and
+// hand the strings straight to Drizzle's timestamp-mode columns — which
+// expect Date instances. Restoring an exported file therefore failed in
+// the insert phase. This pass converts ISO strings / epoch numbers back
+// to Date for every timestamp column before validation runs.
+// ---------------------------------------------------------------------------
+
+const DATE_FIELDS = ['createdAt', 'updatedAt', 'unlockedAt'] as const;
+
+function reviveDate(v: unknown): unknown {
+  if (v instanceof Date) return v;
+  if (typeof v === 'string' || typeof v === 'number') {
+    const d = new Date(v);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+  return v;
+}
+
+export function coerceSnapshotDates(snapshot: DbSnapshot): DbSnapshot {
+  const coerceRows = <T>(rows: readonly T[]): T[] =>
+    rows.map((row) => {
+      const out = { ...(row as Record<string, unknown>) };
+      for (const field of DATE_FIELDS) {
+        if (field in out) out[field] = reviveDate(out[field]);
+      }
+      return out as T;
+    });
+
+  return {
+    ...snapshot,
+    locations: coerceRows(snapshot.locations),
+    operators: coerceRows(snapshot.operators),
+    vehicles: coerceRows(snapshot.vehicles),
+    journeys: coerceRows(snapshot.journeys),
+    journeyCompanions: coerceRows(snapshot.journeyCompanions),
+    journeyTags: coerceRows(snapshot.journeyTags),
+    journeyPhotos: coerceRows(snapshot.journeyPhotos),
+    trips: coerceRows(snapshot.trips),
+    tripJourneys: coerceRows(snapshot.tripJourneys),
+    achievementUnlocks: coerceRows(snapshot.achievementUnlocks),
+  };
 }
 
 // Sanity-check the snapshot before we touch the live DB. The checks
@@ -124,8 +299,23 @@ export function validateSnapshot(snapshot: unknown): SnapshotValidation {
     errors,
   );
 
-  // Bail before FK checks if any required ID is missing — the FK loops
-  // below assume `j.id`, `t.id` etc. are usable strings.
+  checkFieldTypes('locations', snap.locations as Record<string, unknown>[], errors);
+  checkFieldTypes('operators', snap.operators as Record<string, unknown>[], errors);
+  checkFieldTypes('vehicles', snap.vehicles as Record<string, unknown>[], errors);
+  checkFieldTypes('journeys', snap.journeys as Record<string, unknown>[], errors);
+  checkFieldTypes('journeyCompanions', snap.journeyCompanions as Record<string, unknown>[], errors);
+  checkFieldTypes('journeyTags', snap.journeyTags as Record<string, unknown>[], errors);
+  checkFieldTypes('journeyPhotos', snap.journeyPhotos as Record<string, unknown>[], errors);
+  checkFieldTypes('trips', snap.trips as Record<string, unknown>[], errors);
+  checkFieldTypes('tripJourneys', snap.tripJourneys as Record<string, unknown>[], errors);
+  checkFieldTypes(
+    'achievementUnlocks',
+    snap.achievementUnlocks as Record<string, unknown>[],
+    errors,
+  );
+
+  // Bail before FK checks if any required ID is missing or mistyped — the
+  // FK loops below assume `j.id`, `t.id` etc. are usable strings.
   if (errors.length > 0) return { ok: false, errors };
 
   const locationIds = new Set(snap.locations.map((l) => l.id));
@@ -211,8 +401,11 @@ export function validateSnapshot(snapshot: unknown): SnapshotValidation {
 // key, disk pressure).
 export async function restoreFromSnapshot(
   db: DrizzleDb,
-  snapshot: DbSnapshot,
+  rawSnapshot: DbSnapshot,
 ): Promise<RestoreOk | RestoreFail> {
+  // Revive serialized timestamps first so (a) validation can check them as
+  // Dates and (b) Drizzle's timestamp-mode columns receive Date instances.
+  const snapshot = coerceSnapshotDates(rawSnapshot);
   const validation = validateSnapshot(snapshot);
   if (!validation.ok) {
     return { ok: false, reason: 'invalid-snapshot', errors: validation.errors };

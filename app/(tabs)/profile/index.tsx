@@ -6,6 +6,7 @@ import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native
 
 import { ProfileHeader } from '@/components/domain/ProfileHeader';
 import { useIsPremium } from '@/hooks/useIsPremium';
+import { useResolvedScheme } from '@/hooks/useResolvedScheme';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@/i18n/config';
 import { showRewardedAd } from '@/lib/ads/rewarded';
 import { adFrequency } from '@/lib/ads/units';
@@ -23,11 +24,7 @@ import {
   syncOnThisDay,
 } from '@/lib/notifications/scheduler';
 import { usePremiumStore } from '@/stores/premiumStore';
-import {
-  type DistanceUnit,
-  type ThemePreference,
-  useSettingsStore,
-} from '@/stores/settings.store';
+import { type DistanceUnit, type ThemePreference, useSettingsStore } from '@/stores/settings.store';
 import { useSnackbarStore } from '@/stores/snackbarStore';
 import { colors } from '@/theme/colors';
 
@@ -61,11 +58,15 @@ function SegmentedRow<T extends string>({
   onChange,
 }: SegmentedRowProps<T>) {
   return (
-    <View className="rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+    <View className="rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
       <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
         {label}
       </Text>
-      {description ? <Text className="mb-2 text-xs text-text-muted-light dark:text-text-muted">{description}</Text> : null}
+      {description ? (
+        <Text className="mb-2 text-xs text-text-muted-light dark:text-text-muted">
+          {description}
+        </Text>
+      ) : null}
       <View className="flex-row gap-2">
         {options.map((opt) => (
           <Pressable
@@ -74,7 +75,7 @@ function SegmentedRow<T extends string>({
             className={`flex-1 items-center rounded-full border px-3 py-2 ${
               value === opt.value
                 ? 'border-primary bg-primary/20'
-                : 'border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark'
+                : 'border-border-light bg-background-light dark:border-border-dark dark:bg-background-dark'
             }`}
           >
             <Text
@@ -99,16 +100,22 @@ interface ToggleRowProps {
 }
 
 function ToggleRow({ label, description, value, onValueChange }: ToggleRowProps) {
+  // Off-track follows the theme: the previous hardcoded dark border colour
+  // rendered a near-black track on the light theme.
+  const scheme = useResolvedScheme();
+  const offTrack = scheme === 'dark' ? colors.border.dark : colors.border.light;
   return (
-    <View className="flex-row items-center justify-between rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+    <View className="flex-row items-center justify-between rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
       <View className="flex-1 pr-3">
         <Text className="text-base text-text-dark dark:text-text-light">{label}</Text>
-        {description ? <Text className="text-xs text-text-muted-light dark:text-text-muted">{description}</Text> : null}
+        {description ? (
+          <Text className="text-xs text-text-muted-light dark:text-text-muted">{description}</Text>
+        ) : null}
       </View>
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ true: colors.primary, false: colors.border.dark }}
+        trackColor={{ true: colors.primary, false: offTrack }}
         thumbColor="#FFFFFF"
       />
     </View>
@@ -124,7 +131,7 @@ interface NavRowSpec {
 
 function NavRowGroup({ rows }: { rows: NavRowSpec[] }) {
   return (
-    <View className="overflow-hidden rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark">
+    <View className="overflow-hidden rounded-2xl border border-border-light bg-surface-light dark:border-border-dark dark:bg-surface-dark">
       {rows.map((row, idx) => (
         <Link key={row.href} href={row.href as never} asChild>
           <Pressable
@@ -138,7 +145,9 @@ function NavRowGroup({ rows }: { rows: NavRowSpec[] }) {
             </View>
             <View className="flex-row items-center gap-2">
               {row.trailing ? (
-                <Text className="text-sm text-text-muted-light dark:text-text-muted">{row.trailing}</Text>
+                <Text className="text-sm text-text-muted-light dark:text-text-muted">
+                  {row.trailing}
+                </Text>
               ) : null}
               <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
             </View>
@@ -193,23 +202,29 @@ export default function ProfileScreen() {
   const videoTrial = canClaimVideoTrial(lastTrialClaimedAt);
 
   const handleNotificationsToggle = async (next: boolean): Promise<void> => {
-    if (next) {
-      const granted = await requestOnThisDayPermission();
-      if (!granted) {
+    try {
+      if (next) {
+        const granted = await requestOnThisDayPermission();
+        if (!granted) {
+          setNotificationsEnabled(false);
+          showSnackbar(t('profile.notifications_denied'), { variant: 'info' });
+          return;
+        }
+        setNotificationsEnabled(true);
+        await syncOnThisDay();
+      } else {
         setNotificationsEnabled(false);
-        showSnackbar(t('profile.notifications_denied'), { variant: 'info' });
-        return;
+        await cancelOnThisDay();
       }
-      setNotificationsEnabled(true);
-      await syncOnThisDay();
-    } else {
+    } catch {
+      // Permission/scheduling failure → leave the toggle off, no crash.
       setNotificationsEnabled(false);
-      await cancelOnThisDay();
+      showSnackbar(t('profile.notifications_denied'), { variant: 'info' });
     }
   };
 
   const handleTestNotification = async (): Promise<void> => {
-    const ok = await scheduleTestOnThisDay();
+    const ok = await scheduleTestOnThisDay().catch(() => false);
     showSnackbar(
       ok ? t('profile.notifications_test_scheduled') : t('profile.notifications_denied'),
       { variant: ok ? 'success' : 'info' },
@@ -217,7 +232,7 @@ export default function ProfileScreen() {
   };
 
   const handleTestNotificationDate = async (): Promise<void> => {
-    const ok = await scheduleTestOnThisDayViaDateTrigger();
+    const ok = await scheduleTestOnThisDayViaDateTrigger().catch(() => false);
     showSnackbar(
       ok ? t('profile.notifications_test_date_scheduled') : t('profile.notifications_denied'),
       { variant: ok ? 'success' : 'info' },
@@ -241,7 +256,7 @@ export default function ProfileScreen() {
     [t],
   );
 
-  const activeLocale = (locale ?? (i18n.language as SupportedLocale)) ?? 'en';
+  const activeLocale = locale ?? (i18n.language as SupportedLocale) ?? 'en';
   const activeLocaleNative =
     SUPPORTED_LOCALES.find((entry) => entry.code === activeLocale)?.nativeName ?? 'English';
 
@@ -303,6 +318,9 @@ export default function ProfileScreen() {
       } else {
         showSnackbar(t('profile.ad_unavailable'), { variant: 'error' });
       }
+    } catch {
+      // Storage/ad failure → same user-facing message as "no ad available".
+      showSnackbar(t('profile.ad_unavailable'), { variant: 'error' });
     } finally {
       setBusyRewarded(false);
     }
@@ -326,8 +344,13 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background-light dark:bg-background-dark" contentContainerStyle={{ padding: 16 }}>
-      <Text className="mb-4 text-3xl font-bold text-text-dark dark:text-text-light">{t('profile.title')}</Text>
+    <ScrollView
+      className="flex-1 bg-background-light dark:bg-background-dark"
+      contentContainerStyle={{ padding: 16 }}
+    >
+      <Text className="mb-4 text-3xl font-bold text-text-dark dark:text-text-light">
+        {t('profile.title')}
+      </Text>
 
       <ProfileHeader />
 
@@ -381,7 +404,7 @@ export default function ProfileScreen() {
           <View className="gap-2">
             <Pressable
               onPress={() => void handleTestNotification()}
-              className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
+              className="items-center rounded-2xl border border-dashed border-border-light bg-surface-light px-4 py-3 active:opacity-70 dark:border-border-dark dark:bg-surface-dark"
             >
               <Text className="text-sm font-medium text-primary">
                 {t('profile.notifications_test')}
@@ -389,7 +412,7 @@ export default function ProfileScreen() {
             </Pressable>
             <Pressable
               onPress={() => void handleTestNotificationDate()}
-              className="items-center rounded-2xl border border-dashed border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-3 active:opacity-70"
+              className="items-center rounded-2xl border border-dashed border-border-light bg-surface-light px-4 py-3 active:opacity-70 dark:border-border-dark dark:bg-surface-dark"
             >
               <Text className="text-sm font-medium text-primary">
                 {t('profile.notifications_test_date')}
@@ -466,11 +489,13 @@ export default function ProfileScreen() {
 
       <Pressable
         onPress={handleFeedback}
-        className="mt-6 flex-row items-center justify-between rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-4 py-4 active:bg-background-light dark:active:bg-background-dark"
+        className="mt-6 flex-row items-center justify-between rounded-2xl border border-border-light bg-surface-light px-4 py-4 active:bg-background-light dark:border-border-dark dark:bg-surface-dark dark:active:bg-background-dark"
       >
         <View className="flex-row items-center gap-3">
           <Ionicons name="mail-outline" size={20} color={colors.text.muted} />
-          <Text className="text-base text-text-dark dark:text-text-light">{t('profile.feedback')}</Text>
+          <Text className="text-base text-text-dark dark:text-text-light">
+            {t('profile.feedback')}
+          </Text>
         </View>
         <Ionicons name="open-outline" size={18} color={colors.text.muted} />
       </Pressable>

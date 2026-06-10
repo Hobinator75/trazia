@@ -2,6 +2,7 @@ import { and, eq, or, sql } from 'drizzle-orm';
 
 import type { LocationKind } from '@/types/domain-types';
 
+import { escapeLikePattern } from './likeEscape';
 import { type Location, locations } from '../schema';
 import type { DrizzleDb } from '../types';
 
@@ -16,27 +17,28 @@ export async function searchLocations(
   if (!trimmed) return [];
 
   const lower = trimmed.toLowerCase();
-  const startsWith = `${lower}%`;
-  const contains = `%${lower}%`;
+  const escaped = escapeLikePattern(lower);
+  const startsWith = `${escaped}%`;
+  const contains = `%${escaped}%`;
 
   const rank = sql<number>`
     CASE
       WHEN LOWER(${locations.name}) = ${lower} THEN 0
       WHEN LOWER(${locations.iata}) = ${lower} THEN 0
       WHEN LOWER(${locations.icao}) = ${lower} THEN 0
-      WHEN LOWER(${locations.name}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${locations.iata}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${locations.icao}) LIKE ${startsWith} THEN 1
-      WHEN LOWER(${locations.city}) LIKE ${startsWith} THEN 2
+      WHEN LOWER(${locations.name}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${locations.iata}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${locations.icao}) LIKE ${startsWith} ESCAPE '\\' THEN 1
+      WHEN LOWER(${locations.city}) LIKE ${startsWith} ESCAPE '\\' THEN 2
       ELSE 3
     END
   `;
 
   const matches = or(
-    sql`LOWER(${locations.name}) LIKE ${contains}`,
-    sql`LOWER(${locations.city}) LIKE ${contains}`,
-    sql`LOWER(${locations.iata}) LIKE ${contains}`,
-    sql`LOWER(${locations.icao}) LIKE ${contains}`,
+    sql`LOWER(${locations.name}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${locations.city}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${locations.iata}) LIKE ${contains} ESCAPE '\\'`,
+    sql`LOWER(${locations.icao}) LIKE ${contains} ESCAPE '\\'`,
   );
 
   const where = type ? and(matches, eq(locations.type, type)) : matches;

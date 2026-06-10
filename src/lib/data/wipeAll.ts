@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -23,17 +24,30 @@ const ASYNC_STORAGE_KEYS = ['seed.version', 'onboarding.completed', 'upsell.25_j
 // restart the app afterwards because zustand stores in memory still hold
 // the previous state.
 export async function wipeAllData(): Promise<void> {
-  // Order matters because of FK constraints — child tables first.
-  await db.delete(journeyPhotos);
-  await db.delete(journeyTags);
-  await db.delete(journeyCompanions);
-  await db.delete(tripJourneys);
-  await db.delete(trips);
-  await db.delete(achievementUnlocks);
-  await db.delete(journeys);
-  await db.delete(operators);
-  await db.delete(vehicles);
-  await db.delete(locations);
+  // One transaction so a mid-way failure can't leave a half-wiped DB
+  // (audit B-10). Same manual BEGIN/COMMIT pattern as backup/restore.
+  await db.run(sql.raw('BEGIN TRANSACTION'));
+  try {
+    // Order matters because of FK constraints — child tables first.
+    await db.delete(journeyPhotos);
+    await db.delete(journeyTags);
+    await db.delete(journeyCompanions);
+    await db.delete(tripJourneys);
+    await db.delete(trips);
+    await db.delete(achievementUnlocks);
+    await db.delete(journeys);
+    await db.delete(operators);
+    await db.delete(vehicles);
+    await db.delete(locations);
+    await db.run(sql.raw('COMMIT'));
+  } catch (err) {
+    try {
+      await db.run(sql.raw('ROLLBACK'));
+    } catch {
+      // best-effort: the original error matters to the caller.
+    }
+    throw err;
+  }
 
   await AsyncStorage.multiRemove(ASYNC_STORAGE_KEYS);
 }

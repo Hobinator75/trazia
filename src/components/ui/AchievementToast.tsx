@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -12,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadAchievements } from '@/lib/achievements/engine';
 import { getLocalizedAchievement } from '@/lib/achievements/localize';
-import { tierStyle } from '@/lib/achievements/tier';
+import { tierLabelKey, tierStyle } from '@/lib/achievements/tier';
 import type { Achievement, UnlockResult } from '@/lib/achievements/types';
 import { playUnlockSound } from '@/lib/sound';
 import { useAchievementStore } from '@/stores/achievementStore';
@@ -27,6 +28,7 @@ function findAchievement(id: string): Achievement | undefined {
 
 export function AchievementToast() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [queue, setQueue] = useState<UnlockResult[]>([]);
   const [current, setCurrent] = useState<UnlockResult | null>(null);
   const insets = useSafeAreaInsets();
@@ -34,6 +36,16 @@ export function AchievementToast() {
   const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Exit-animation timer — tracked so unmount can clear it (same timer-leak
+  // class as audit B-2/B-3).
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const unsubscribe = useAchievementStore.getState().addListener((unlock) => {
@@ -76,7 +88,9 @@ export function AchievementToast() {
     }
     translateY.value = withTiming(-200, { duration: ANIM_MS });
     opacity.value = withTiming(0, { duration: ANIM_MS });
-    setTimeout(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => {
+      hideTimer.current = null;
       setCurrent(null);
       afterDismiss?.();
     }, ANIM_MS + QUEUE_GAP_MS);
@@ -101,9 +115,7 @@ export function AchievementToast() {
 
   const achievement = findAchievement(current.achievementId);
   const tier = tierStyle(achievement?.tier);
-  const title = achievement
-    ? getLocalizedAchievement(achievement).title
-    : current.achievementId;
+  const title = achievement ? getLocalizedAchievement(achievement).title : current.achievementId;
 
   return (
     <Animated.View
@@ -139,7 +151,7 @@ export function AchievementToast() {
                 className="text-xs font-semibold uppercase tracking-wider"
                 style={{ color: tier.textOnPrimary }}
               >
-                Erfolg freigeschaltet · {tier.label}
+                {t('achievement.unlocked_toast')} · {t(tierLabelKey(achievement?.tier))}
               </Text>
               <Text
                 className="text-base font-bold"

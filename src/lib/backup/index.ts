@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -91,7 +92,17 @@ export async function restoreFromBackup(): Promise<RestoreResult | RestoreError>
   // schema/FK validation. A bad backup or a mid-restore error rolls
   // back, so the user's existing data survives the failure.
   const restoreResult = await restoreFromSnapshot(db, snapshot);
-  if (restoreResult.ok) return restoreResult;
+  if (restoreResult.ok) {
+    // The restore wiped the system-seed catalog rows; clear the seeder's
+    // version flag so it re-seeds on the next launch instead of considering
+    // itself up to date with a downgraded catalog (audit B-11).
+    try {
+      await AsyncStorage.removeItem('seed.version');
+    } catch {
+      // Non-fatal: the restore itself succeeded.
+    }
+    return restoreResult;
+  }
   if (restoreResult.reason === 'invalid-snapshot') {
     return { ok: false, reason: 'invalid-snapshot', errors: restoreResult.errors };
   }

@@ -1,4 +1,4 @@
-import { configureAds } from './index';
+import { configureAds, ensureConsent } from './index';
 import { adUnits } from './units';
 
 export type RewardedOutcome =
@@ -14,6 +14,9 @@ export async function showRewardedAd(): Promise<RewardedOutcome> {
   if (!adUnits.rewarded) return { kind: 'unavailable' };
   const { available } = await configureAds();
   if (!available) return { kind: 'unavailable' };
+  // GDPR/UMP gate: no ad request without consent (audit S-4).
+  const consent = await ensureConsent();
+  if (!consent.canRequestAds) return { kind: 'unavailable' };
   let sdk: typeof import('react-native-google-mobile-ads');
   try {
     sdk = await import('react-native-google-mobile-ads');

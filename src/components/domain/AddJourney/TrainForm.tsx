@@ -137,17 +137,22 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
   const photoUri = watch('photoUri');
 
   const pickPhoto = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      showSnackbar(t('add_journey.photo_perm_denied'), { variant: 'error' });
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets[0]) {
-      setValue('photoUri', result.assets[0].uri, { shouldDirty: true });
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        showSnackbar(t('add_journey.photo_perm_denied'), { variant: 'error' });
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+      });
+      if (!result.canceled && result.assets[0]) {
+        setValue('photoUri', result.assets[0].uri, { shouldDirty: true });
+      }
+    } catch {
+      // Picker failure degrades to "nothing picked" instead of an
+      // unhandled rejection (audit B-9 class).
     }
   };
 
@@ -181,7 +186,9 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
         editing ? { editing: true, journeyId: editing.journey.id } : {},
       );
 
-      showSnackbar(editing ? t('add_journey.updated') : t('add_journey.saved'), { variant: 'success' });
+      showSnackbar(editing ? t('add_journey.updated') : t('add_journey.saved'), {
+        variant: 'success',
+      });
       router.back();
     } catch (err) {
       showSnackbar(
@@ -206,7 +213,11 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
       >
-        <FormField label={t('add_journey.label_from')} required error={errors.fromLocationId?.message}>
+        <FormField
+          label={t('add_journey.label_from')}
+          required
+          error={errors.fromLocationId?.message}
+        >
           <SelectButton
             value={fromLabel}
             placeholder={t('add_journey.ph_station')}
@@ -338,7 +349,7 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
         <FormField label={t('add_journey.label_photo')}>
           <Pressable
             onPress={pickPhoto}
-            className="rounded-xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4 active:opacity-80"
+            className="rounded-xl border border-border-light bg-surface-light p-4 active:opacity-80 dark:border-border-dark dark:bg-surface-dark"
           >
             {photoUri ? (
               <Image
@@ -349,7 +360,9 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
             ) : (
               <View className="flex-row items-center justify-center gap-2 py-6">
                 <Ionicons name="image-outline" size={20} color={colors.text.muted} />
-                <Text className="text-text-muted">Foto hinzufügen</Text>
+                <Text className="text-text-muted-light dark:text-text-muted">
+                  {t('add_journey.ph_photo_add')}
+                </Text>
               </View>
             )}
           </Pressable>
@@ -386,7 +399,7 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
       </ScrollView>
 
       <View
-        className="absolute bottom-0 left-0 right-0 border-t border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-4"
+        className="absolute bottom-0 left-0 right-0 border-t border-border-light bg-background-light px-4 dark:border-border-dark dark:bg-background-dark"
         style={{ paddingTop: 12, paddingBottom: 12 + insets.bottom }}
       >
         <Pressable
@@ -395,7 +408,11 @@ export function TrainForm({ editing }: TrainFormProps = {}) {
           className={`items-center rounded-full px-4 py-4 ${submitting ? 'bg-secondary/50' : 'bg-secondary active:opacity-80'}`}
         >
           <Text className="text-base font-semibold text-white">
-            {submitting ? t('add_journey.save_busy') : isEdit ? t('add_journey.save_update') : t('add_journey.save_create')}
+            {submitting
+              ? t('add_journey.save_busy')
+              : isEdit
+                ? t('add_journey.save_update')
+                : t('add_journey.save_create')}
           </Text>
         </Pressable>
       </View>

@@ -77,8 +77,46 @@ export async function getJourneyWithRefsById(
   db: DrizzleDb,
   id: string,
 ): Promise<JourneyWithRefs | undefined> {
-  const rows = await listJourneysWithRefs(db);
-  return rows.find((j) => j.id === id);
+  // Single-row lookups instead of the previous full-table scan + JS find
+  // (audit B-16) — this runs on every detail-open and achievement lookup.
+  const journey = await getJourneyById(db, id);
+  if (!journey) return undefined;
+
+  const [fromRows, toRows, opRows, vehRows] = await Promise.all([
+    db.select().from(locations).where(eq(locations.id, journey.fromLocationId)).limit(1),
+    db.select().from(locations).where(eq(locations.id, journey.toLocationId)).limit(1),
+    journey.operatorId
+      ? db.select().from(operators).where(eq(operators.id, journey.operatorId)).limit(1)
+      : Promise.resolve([] as Operator[]),
+    journey.vehicleId
+      ? db.select().from(vehicles).where(eq(vehicles.id, journey.vehicleId)).limit(1)
+      : Promise.resolve([] as Vehicle[]),
+  ]);
+
+  return {
+    ...journey,
+    fromLocation: fromRows[0] ?? null,
+    toLocation: toRows[0] ?? null,
+    operator: opRows[0] ?? null,
+    vehicle: vehRows[0] ?? null,
+  };
+}
+
+// Post-commit achievement recalc must never turn an already-committed write
+// into a caller-visible failure (audit B-8). The unlock state recalculates
+// idempotently on the next mutation/access, so a hiccup here is recoverable.
+async function recalcSafely(
+  db: DrizzleDb,
+  opts: { triggeringJourneyId?: string; notify?: boolean },
+): Promise<void> {
+  try {
+    await recalculateAchievements(db, opts);
+  } catch (err) {
+    // `__DEV__` is a RN global that doesn't exist under vitest/node.
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.warn('[journeys] post-commit achievement recalc failed', err);
+    }
+  }
 }
 
 export interface JourneyExtras {
@@ -108,17 +146,21 @@ export async function createJourney(
   const id = value.id ?? uuid();
   await db.insert(journeys).values({ ...value, id });
   if (opts.evaluateAchievements !== false) {
-    await recalculateAchievements(db, {
+    await recalcSafely(db, {
       triggeringJourneyId: id,
       ...(opts.notify !== undefined ? { notify: opts.notify } : {}),
     });
   }
   if (opts.triggerInterstitial !== false) {
-    void import('@/lib/ads/interstitialController').then((mod) => mod.onJourneyCreated());
+    void import('@/lib/ads/interstitialController')
+      .then((mod) => mod.onJourneyCreated())
+      .catch(() => undefined);
   }
   const created = await getJourneyById(db, id);
   if (!created) throw new Error(`createJourney failed for ${id}`);
-  void import('@/lib/observability/analytics').then((mod) => mod.trackJourneyAdded(created.mode));
+  void import('@/lib/observability/analytics')
+    .then((mod) => mod.trackJourneyAdded(created.mode))
+    .catch(() => undefined);
   return created;
 }
 
@@ -130,7 +172,7 @@ export async function updateJourney(
 ): Promise<Journey | undefined> {
   await db.update(journeys).set(patch).where(eq(journeys.id, id));
   if (opts.evaluateAchievements !== false) {
-    await recalculateAchievements(db, {
+    await recalcSafely(db, {
       triggeringJourneyId: id,
       ...(opts.notify !== undefined ? { notify: opts.notify } : {}),
     });
@@ -145,7 +187,7 @@ export async function deleteJourney(
 ): Promise<void> {
   await db.delete(journeys).where(eq(journeys.id, id));
   if (opts.evaluateAchievements !== false) {
-    await recalculateAchievements(db, {
+    await recalcSafely(db, {
       ...(opts.notify !== undefined ? { notify: opts.notify } : {}),
     });
   }
@@ -223,16 +265,20 @@ export async function saveJourneyWithExtras(
   // journey — they affect derived state (achievement unlocks, ad
   // pacing, analytics) that recalculate idempotently on next access.
   if (opts.evaluateAchievements !== false) {
-    await recalculateAchievements(db, {
+    await recalcSafely(db, {
       triggeringJourneyId: targetId,
       ...(opts.notify !== undefined ? { notify: opts.notify } : {}),
     });
   }
   if (!editing && opts.triggerInterstitial !== false) {
-    void import('@/lib/ads/interstitialController').then((mod) => mod.onJourneyCreated());
+    void import('@/lib/ads/interstitialController')
+      .then((mod) => mod.onJourneyCreated())
+      .catch(() => undefined);
   }
   if (!editing) {
-    void import('@/lib/observability/analytics').then((mod) => mod.trackJourneyAdded(patch.mode));
+    void import('@/lib/observability/analytics')
+      .then((mod) => mod.trackJourneyAdded(patch.mode))
+      .catch(() => undefined);
   }
 
   return { id: targetId };
