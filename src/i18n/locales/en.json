@@ -423,7 +423,7 @@
     "restored_none": "No active premium purchases found",
     "purchased": "Premium activated. Thank you!",
     "mock_title": "Mock mode",
-    "mock_desc": "No RevenueCat API key set. Purchases above are no-ops; use the toggle for UI tests.",
+    "mock_desc": "StoreKit is unavailable here (Expo Go / web). Purchases above are no-ops; use the toggle for UI tests.",
     "mock_on": "Premium ON",
     "mock_off": "Premium OFF",
     "mock_on_toast": "Mock premium active",

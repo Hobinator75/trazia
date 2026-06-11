@@ -74,12 +74,12 @@ bietet Trazia eine Orts- und Adress-Suche mit Vorschlägen an. Dies ist der
   Internetverbindung oder bei einem Fehler erscheinen einfach keine
   Vorschläge — Orte lassen sich jederzeit als Freitext eingeben.
 
-### RevenueCat — In-App-Käufe
+### In-App-Käufe (Apple App Store)
 
-Premium-Abonnements werden über **RevenueCat** (Apple App Store / Google
-Play) abgewickelt. Wir erhalten von RevenueCat lediglich pseudonyme
-Status-Informationen zum Abo (aktiv / inaktiv). Zahlungs- und persönliche
-Daten verbleiben beim jeweiligen App-Store.
+Premium-Abonnements werden direkt über Apples App Store (StoreKit)
+abgewickelt. Die Kaufabwicklung und Zahlungsdaten verbleiben vollständig bei
+Apple; Trazia erhält keine personenbezogenen Daten, sondern prüft lediglich
+lokal den signierten Kaufstatus.
 
 ## Auskunft, Löschung, Widerspruch
 
@@ -166,12 +166,12 @@ outbound network call** the app makes.
   connection (or on errors) you simply see no suggestions — places can
   always be entered as free text.
 
-### RevenueCat — in-app purchases
+### In-app purchases (Apple App Store)
 
-Premium subscriptions are handled through **RevenueCat** (Apple App Store /
-Google Play). We receive only pseudonymous subscription status information
-(active / inactive) from RevenueCat. Payment and personal data stay with the
-respective app store.
+Premium subscriptions are handled directly through Apple's App Store
+(StoreKit). Purchase processing and payment data stay entirely with Apple;
+Trazia receives no personal data and merely checks the signed purchase status
+locally.
 
 ## Access, deletion, and objection
 

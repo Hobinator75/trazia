@@ -1,33 +1,28 @@
 import { Platform } from 'react-native';
 
 import { mockIap } from './mock';
-import { revenueCat } from './revenuecat';
+import { isStoreKitAvailable, storeKitIap } from './storekit';
 import type { IapAdapter, OfferingsView, ProductId, PurchaseResult } from './types';
 
 export type { IapAdapter, IapPackage, OfferingsView, ProductId, PurchaseResult } from './types';
-
-const hasRealApiKey = (): boolean => {
-  if (Platform.OS === 'ios') return Boolean(process.env.EXPO_PUBLIC_REVENUECAT_API_KEY_IOS);
-  if (Platform.OS === 'android') return Boolean(process.env.EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID);
-  return false;
-};
 
 let activeAdapter: IapAdapter = mockIap;
 let configured = false;
 
 export const isMockIap = (): boolean => activeAdapter === mockIap;
 
+// Pure StoreKit 2 (via expo-iap). On iOS/Android we use the StoreKit adapter
+// whenever the native module loads and a real store connection comes up; we
+// fall back to the mock only when the native module is unavailable (Expo Go,
+// vitest, web). `configure()` never throws, so on failure isPremium stays in
+// its safe default and we drop to the mock.
 export async function configureIap(): Promise<void> {
   if (configured) return;
   configured = true;
-  if (hasRealApiKey()) {
-    try {
-      await revenueCat.configure();
-      activeAdapter = revenueCat;
-      return;
-    } catch {
-      // Fall through to mock.
-    }
+  if ((Platform.OS === 'ios' || Platform.OS === 'android') && (await isStoreKitAvailable())) {
+    await storeKitIap.configure();
+    activeAdapter = storeKitIap;
+    return;
   }
   await mockIap.configure();
   activeAdapter = mockIap;

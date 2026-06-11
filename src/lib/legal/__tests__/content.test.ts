@@ -17,7 +17,9 @@ describe('legal content (DE)', () => {
     expect(PRIVACY_POLICY_DE).not.toContain('Sentry');
     expect(PRIVACY_POLICY_DE).toContain('PostHog');
     expect(PRIVACY_POLICY_DE).toContain('AdMob');
-    expect(PRIVACY_POLICY_DE).toContain('RevenueCat');
+    // IAP runs on pure Apple StoreKit now — no RevenueCat / third-party backend.
+    expect(PRIVACY_POLICY_DE).not.toContain('RevenueCat');
+    expect(PRIVACY_POLICY_DE).toContain('StoreKit');
   });
 
   it('privacy policy promises a 14-day pre-announcement before crash reporting goes live', () => {
@@ -90,7 +92,9 @@ describe('legal content (EN privacy policy)', () => {
     expect(PRIVACY_POLICY_EN).not.toContain('Sentry');
     expect(PRIVACY_POLICY_EN).toContain('PostHog');
     expect(PRIVACY_POLICY_EN).toContain('AdMob');
-    expect(PRIVACY_POLICY_EN).toContain('RevenueCat');
+    // IAP runs on pure Apple StoreKit now — no RevenueCat / third-party backend.
+    expect(PRIVACY_POLICY_EN).not.toContain('RevenueCat');
+    expect(PRIVACY_POLICY_EN).toContain('StoreKit');
     expect(PRIVACY_POLICY_EN).toContain('Photon');
     expect(PRIVACY_POLICY_EN).toContain('OpenStreetMap');
   });

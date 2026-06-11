@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export interface PremiumState {
-  // Active RevenueCat subscription. Source of truth for "paid Pro".
+  // Active StoreKit subscription. Source of truth for "paid Pro".
   isPremium: boolean;
   // Local 7-day Pro trial earned via rewarded ad. When the timestamp is in
   // the future the user gets the full Pro feature set (ads silenced, cloud

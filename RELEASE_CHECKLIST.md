@@ -21,7 +21,8 @@ Noch offen (Tim, manuell):
       1.1.3: **Photon/komoot-Orts-Autocomplete** — getippter Suchtext geht an
       photon.komoot.io (Kategorie: „Suchverlauf"/Search History, nicht mit
       Identität verknüpft, kein Tracking). Plus wie gehabt: AdMob (Werbung),
-      PostHog (opt-in Analytics), RevenueCat (Käufe).
+      PostHog (opt-in Analytics). In-App-Käufe laufen über Apple StoreKit
+      (kein Drittanbieter-Backend, keine personenbezogenen Daten an Trazia).
 - [ ] **Datenschutzerklärung auf trazia.com/privacy** auf Stand von
       `docs/privacy-policy-{de,en}.md` bringen (beide Juni-2026-Fassungen,
       inkl. Photon-Abschnitt).
@@ -89,8 +90,6 @@ Bei jedem neuen ID-Rename:
   - [ ] AdMob App-IDs sind PRODUKTIV (nicht die Sample-IDs `~3347511713` / `~1458002511`)
   - [ ] Sentry org / project Slugs gesetzt
 - [ ] `.env`-Werte in EAS-Secrets gespiegelt: `eas secret:list`
-  - [ ] `EXPO_PUBLIC_REVENUECAT_API_KEY_IOS`
-  - [ ] `EXPO_PUBLIC_REVENUECAT_API_KEY_ANDROID`
   - [ ] `EXPO_PUBLIC_ADMOB_*` (alle 6 IDs)
   - [ ] `EXPO_PUBLIC_SENTRY_DSN`
   - [ ] `EXPO_PUBLIC_POSTHOG_API_KEY` (+ `_HOST` falls EU/US)
@@ -107,10 +106,10 @@ Bei jedem neuen ID-Rename:
 
 ## 5 · Monetization
 
-- [ ] RevenueCat:
+- [ ] In-App-Käufe (pure StoreKit 2 via `expo-iap`, kein Drittanbieter-Backend):
   - [ ] Produkte `trazia_premium_monthly` (4,99 €) + `trazia_premium_yearly` (29,99 €, 7 Tage Trial) in App Store Connect + Play Console approved
-  - [ ] RevenueCat-Offering `current` zeigt beide Pakete
-  - [ ] Webhook-Test (Sandbox-Subscription) durchgelaufen
+  - [ ] Subscription-Gruppe „Trazia Pro" aktiv, beide Produkte „Ready to Submit"/Approved
+  - [ ] Sandbox-Kauf + Restore auf echtem Gerät durchgelaufen (Paywall lädt Preise von StoreKit, Kauf schaltet Premium frei)
 - [ ] AdMob:
   - [ ] Ad-Units pro Plattform (Banner / Interstitial / Rewarded) angelegt
   - [ ] Channels für Tracking gesetzt

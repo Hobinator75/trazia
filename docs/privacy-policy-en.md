@@ -63,12 +63,12 @@ outbound network call** the app makes.
   connection (or on errors) you simply see no suggestions — places can
   always be entered as free text.
 
-### RevenueCat — in-app purchases
+### In-app purchases (Apple App Store)
 
-Premium subscriptions are handled through **RevenueCat** (Apple App Store /
-Google Play). We receive only pseudonymous subscription status information
-(active / inactive) from RevenueCat. Payment and personal data stay with the
-respective app store.
+Premium subscriptions are handled directly through Apple's App Store
+(StoreKit). Purchase processing and payment data stay entirely with Apple;
+Trazia receives no personal data and merely checks the signed purchase status
+locally.
 
 ## Access, deletion, and objection
 

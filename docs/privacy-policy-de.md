@@ -68,12 +68,12 @@ bietet Trazia eine Orts- und Adress-Suche mit Vorschlägen an. Dies ist der
   Internetverbindung oder bei einem Fehler erscheinen einfach keine
   Vorschläge — Orte lassen sich jederzeit als Freitext eingeben.
 
-### RevenueCat — In-App-Käufe
+### In-App-Käufe (Apple App Store)
 
-Premium-Abonnements werden über **RevenueCat** (Apple App Store / Google
-Play) abgewickelt. Wir erhalten von RevenueCat lediglich pseudonyme
-Status-Informationen zum Abo (aktiv / inaktiv). Zahlungs- und persönliche
-Daten verbleiben beim jeweiligen App-Store.
+Premium-Abonnements werden direkt über Apples App Store (StoreKit)
+abgewickelt. Die Kaufabwicklung und Zahlungsdaten verbleiben vollständig bei
+Apple; Trazia erhält keine personenbezogenen Daten, sondern prüft lediglich
+lokal den signierten Kaufstatus.
 
 ## Auskunft, Löschung, Widerspruch
 
