@@ -11,10 +11,9 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.trazia.app",
-      "buildNumber": "12",
+      "buildNumber": "13",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSUserTrackingUsageDescription": "Trazia fragt nur, wenn du personalisierte Werbung erlauben möchtest. Ohne Einwilligung siehst du ausschließlich nicht-personalisierte Anzeigen."
+        "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
@@ -35,7 +34,7 @@
     },
     "android": {
       "package": "com.trazia.app",
-      "versionCode": 12,
+      "versionCode": 13,
       "permissions": [
         "INTERNET",
         "com.android.vending.BILLING"
@@ -94,11 +93,9 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-6316860881127013~6899543319",
-          "iosAppId": "ca-app-pub-6316860881127013~6600160415",
-          "userTrackingUsageDescription": "Trazia fragt nur, wenn du personalisierte Werbung erlauben möchtest. Ohne Einwilligung siehst du ausschließlich nicht-personalisierte Anzeigen."
+          "iosAppId": "ca-app-pub-6316860881127013~6600160415"
         }
       ],
-      "expo-tracking-transparency",
       "expo-asset",
       [
         "expo-build-properties",
