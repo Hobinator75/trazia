@@ -3,9 +3,11 @@ import { Platform } from 'react-native';
 import { usePremiumStore } from '@/stores/premiumStore';
 
 import {
+  isPremiumActive,
+  LIFETIME_PRODUCT_ID,
   mapToOfferings,
   normalizeStoreKitProduct,
-  STOREKIT_PRODUCT_IDS,
+  SUBSCRIPTION_PRODUCT_IDS,
 } from './storekit-mapping';
 import type { IapAdapter, OfferingsView, ProductId, PurchaseResult } from './types';
 
@@ -27,7 +29,7 @@ async function loadIap(): Promise<ExpoIap | null> {
   }
 }
 
-const PRODUCT_IDS = [...STOREKIT_PRODUCT_IDS];
+const SUBSCRIPTION_IDS = [...SUBSCRIPTION_PRODUCT_IDS];
 
 // Whether the native StoreKit/Billing module is present. Lets index.ts pick
 // the mock fallback in Expo Go / web / vitest where the binding can't load.
@@ -41,15 +43,19 @@ const setHydrated = (): void => usePremiumStore.getState().setHydrating(false);
 const isCancelled = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: string }).code === 'user-cancelled';
 
-// Re-derive entitlement from the store's current/active subscriptions. Premium
-// is active iff one of our two product IDs is in an active (non-expired,
-// non-revoked) subscription. Returns the resolved flag; never throws.
+// Re-derive entitlement: premium is active iff an auto-renewing subscription is
+// active OR the lifetime non-consumable is owned (getAvailablePurchases lists
+// non-expired purchases incl. one-time buys). Lifetime wins. Never throws.
 async function deriveEntitlement(iap: ExpoIap): Promise<boolean> {
   try {
-    const subs = await iap.getActiveSubscriptions(PRODUCT_IDS);
-    const active = subs.some(
-      (s) => s.isActive && (PRODUCT_IDS as string[]).includes(s.productId),
-    );
+    const [subs, purchases] = await Promise.all([
+      iap.getActiveSubscriptions(SUBSCRIPTION_IDS),
+      iap.getAvailablePurchases({ onlyIncludeActiveItemsIOS: true }),
+    ]);
+    const active = isPremiumActive({
+      activeSubscriptionIds: subs.filter((s) => s.isActive).map((s) => s.productId),
+      ownedProductIds: (purchases ?? []).map((p) => p.productId),
+    });
     usePremiumStore.getState().setIsPremium(active);
     return active;
   } catch {
@@ -103,10 +109,9 @@ export const storeKitIap: IapAdapter = {
             // Already-finished transactions throw; safe to ignore.
           }
           const active = await deriveEntitlement(iap);
-          resolvePending(
-            (sku) => purchase.productId === sku || !purchase.productId,
-            { success: active },
-          );
+          resolvePending((sku) => purchase.productId === sku || !purchase.productId, {
+            success: active,
+          });
         })();
       });
 
@@ -144,8 +149,15 @@ export const storeKitIap: IapAdapter = {
     const iap = await loadIap();
     if (!iap) return {};
     try {
-      const products = await iap.fetchProducts({ skus: PRODUCT_IDS, type: 'subs' });
-      const normalized = (products ?? [])
+      // Subscriptions and the non-consumable lifetime live in different
+      // StoreKit product types. Fetch both; if the lifetime product isn't live
+      // in App Store Connect yet, that call simply yields nothing and the
+      // paywall hides the option (graceful degradation).
+      const [subs, oneTime] = await Promise.all([
+        iap.fetchProducts({ skus: SUBSCRIPTION_IDS, type: 'subs' }).catch(() => []),
+        iap.fetchProducts({ skus: [LIFETIME_PRODUCT_ID], type: 'in-app' }).catch(() => []),
+      ]);
+      const normalized = [...(subs ?? []), ...(oneTime ?? [])]
         .map((p) => normalizeStoreKitProduct(p as Parameters<typeof normalizeStoreKitProduct>[0]))
         .filter((p): p is NonNullable<typeof p> => p !== null);
       return mapToOfferings(normalized);
@@ -159,12 +171,14 @@ export const storeKitIap: IapAdapter = {
     if (!iap) return { success: false, error: 'IAP nicht verfügbar' };
     // Ensure the connection + listeners are live before requesting.
     await this.configure();
+    // The lifetime unlock is a non-consumable ('in-app'); the others are subs.
+    const productType = packageId === LIFETIME_PRODUCT_ID ? 'in-app' : 'subs';
     return new Promise<PurchaseResult>((resolve) => {
       pending = { sku: packageId, resolve };
       iap
         .requestPurchase({
           request: { apple: { sku: packageId }, google: { skus: [packageId] } },
-          type: 'subs',
+          type: productType,
         })
         .catch((err: unknown) => {
           // Synchronous store rejection (e.g. not prepared). The result-bearing

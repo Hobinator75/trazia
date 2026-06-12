@@ -1,4 +1,7 @@
-export type ProductId = 'trazia_premium_monthly' | 'trazia_premium_yearly';
+export type ProductId =
+  | 'trazia_premium_monthly'
+  | 'trazia_premium_yearly'
+  | 'trazia_premium_lifetime';
 
 export interface IapPackage {
   id: ProductId;
@@ -14,6 +17,9 @@ export interface IapPackage {
 export interface OfferingsView {
   monthly?: IapPackage;
   yearly?: IapPackage;
+  // One-time lifetime unlock (non-consumable). Absent when App Store Connect
+  // hasn't made the product available yet — the paywall just hides the option.
+  lifetime?: IapPackage;
 }
 
 export interface PurchaseResult {
