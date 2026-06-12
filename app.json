@@ -106,6 +106,13 @@
           }
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Trazia nutzt die Kamera ausschließlich zum Scannen von Boardingpässen. Es werden keine Fotos gespeichert oder übertragen.",
+          "recordAudioAndroid": false
+        }
+      ],
       "./plugins/with-trazia-build.js",
       "expo-iap"
     ],

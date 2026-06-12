@@ -144,8 +144,7 @@ describe('parseBcbp — robustness', () => {
     ['empty string', ''],
     ['not a boarding pass', 'HELLO WORLD this is not a pass at all, just text padding.'],
     ['too short', 'M1DESMARAIS/LUC'],
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ['non-string', 123 as any],
+    ['non-string', 123 as unknown],
   ])('returns ok:false for %s', (_label, input) => {
     const result = parseBcbp(input as string);
     expect(result.ok).toBe(false);
