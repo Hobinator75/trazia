@@ -20,6 +20,9 @@ describe('legal content (DE)', () => {
     // IAP runs on pure Apple StoreKit now — no RevenueCat / third-party backend.
     expect(PRIVACY_POLICY_DE).not.toContain('RevenueCat');
     expect(PRIVACY_POLICY_DE).toContain('StoreKit');
+    // Boarding-pass scan camera disclosure.
+    expect(PRIVACY_POLICY_DE).toContain('Boardingpass');
+    expect(PRIVACY_POLICY_DE).toContain('Kamera');
   });
 
   it('privacy policy promises a 14-day pre-announcement before crash reporting goes live', () => {
@@ -97,6 +100,9 @@ describe('legal content (EN privacy policy)', () => {
     expect(PRIVACY_POLICY_EN).toContain('StoreKit');
     expect(PRIVACY_POLICY_EN).toContain('Photon');
     expect(PRIVACY_POLICY_EN).toContain('OpenStreetMap');
+    // Boarding-pass scan camera disclosure.
+    expect(PRIVACY_POLICY_EN).toContain('boarding pass');
+    expect(PRIVACY_POLICY_EN).toContain('camera');
   });
 
   it('clarifies the ATT/IDFA stance like the DE version', () => {
