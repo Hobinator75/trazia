@@ -290,12 +290,21 @@ Stores. Trazia selbst kann keine Erstattungen vornehmen.
   verlängert sich das Abo automatisch um ein Jahr, falls du nicht
   spätestens 24 Stunden vor Ablauf kündigst.
 
-## 3. Pflichten der Nutzer:innen
+## 3. Lifetime-Einmalkauf
+
+Alternativ kannst du Premium als **einmaligen Kauf** („Lifetime") erwerben.
+Dabei handelt es sich **nicht** um ein Abonnement: Es gibt keine
+automatische Verlängerung und keine wiederkehrende Abbuchung. Der Kauf gilt
+dauerhaft für die Lebensdauer der App auf deinem Apple-Konto. Auf einem neuen
+Gerät oder nach einer Neuinstallation stellst du ihn über **„Käufe
+wiederherstellen"** kostenlos wieder her.
+
+## 4. Pflichten der Nutzer:innen
 
 Du bist verantwortlich für die Richtigkeit der erfassten Reisedaten. Trazia
 übernimmt keine Haftung für etwaige Folgen falsch eingetragener Daten.
 
-## 4. Schlussbestimmungen
+## 5. Schlussbestimmungen
 
 Es gilt deutsches Recht. Sollte eine Bestimmung dieser AGB unwirksam sein,
 bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.

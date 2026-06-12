@@ -418,6 +418,8 @@
     "cta_active": "Already active",
     "cta_yearly": "Activate yearly",
     "cta_monthly": "Activate monthly",
+    "cta_lifetime": "Buy once",
+    "lifetime_badge": "Forever",
     "restore": "Restore purchases",
     "restored_ok": "Purchases restored",
     "restored_none": "No active premium purchases found",
@@ -428,7 +430,8 @@
     "mock_off": "Premium OFF",
     "mock_on_toast": "Mock premium active",
     "mock_off_toast": "Mock premium inactive",
-    "fineprint": "Auto-renews · cancel anytime in your App Store settings."
+    "fineprint": "Auto-renews · cancel anytime in your App Store settings.",
+    "fineprint_lifetime": "One-time payment · no subscription · no auto-renewal. Recoverable via \"Restore purchases\"."
   },
   "backup": {
     "create_title": "Create backup",

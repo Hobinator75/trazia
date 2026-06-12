@@ -28,17 +28,20 @@ interface PlanCardProps {
   plan: IapPackage;
   selected: boolean;
   highlighted?: boolean;
+  // Optional pill shown above the title (e.g. "Für immer" for lifetime). The
+  // intro-trial badge takes precedence when the plan carries trial days.
+  badge?: string;
   onSelect: () => void;
 }
 
-function PlanCard({ plan, selected, highlighted, onSelect }: PlanCardProps) {
+function PlanCard({ plan, selected, highlighted, badge, onSelect }: PlanCardProps) {
   const { t } = useTranslation();
   return (
     <Pressable
       onPress={onSelect}
       className={`overflow-hidden rounded-2xl border-2 ${
         selected ? 'border-primary' : 'border-border-light dark:border-border-dark'
-      } bg-surface-light dark:bg-surface-dark active:opacity-80`}
+      } bg-surface-light active:opacity-80 dark:bg-surface-dark`}
     >
       {highlighted ? (
         <LinearGradient
@@ -53,6 +56,12 @@ function PlanCard({ plan, selected, highlighted, onSelect }: PlanCardProps) {
           <View className="mb-2 self-start rounded-full bg-primary/30 px-2 py-1">
             <Text className="text-[10px] font-semibold uppercase tracking-wider text-primary">
               {t('premium.trial_days', { days: plan.introTrialDays })}
+            </Text>
+          </View>
+        ) : badge ? (
+          <View className="mb-2 self-start rounded-full bg-text-muted/20 px-2 py-1">
+            <Text className="text-[10px] font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
+              {badge}
             </Text>
           </View>
         ) : null}
@@ -160,6 +169,13 @@ export default function PaywallScreen() {
             </View>
           ) : (
             <>
+              {offerings.monthly ? (
+                <PlanCard
+                  plan={offerings.monthly}
+                  selected={selected === 'trazia_premium_monthly'}
+                  onSelect={() => setSelected('trazia_premium_monthly')}
+                />
+              ) : null}
               {offerings.yearly ? (
                 <PlanCard
                   plan={offerings.yearly}
@@ -168,18 +184,19 @@ export default function PaywallScreen() {
                   onSelect={() => setSelected('trazia_premium_yearly')}
                 />
               ) : null}
-              {offerings.monthly ? (
+              {offerings.lifetime ? (
                 <PlanCard
-                  plan={offerings.monthly}
-                  selected={selected === 'trazia_premium_monthly'}
-                  onSelect={() => setSelected('trazia_premium_monthly')}
+                  plan={offerings.lifetime}
+                  selected={selected === 'trazia_premium_lifetime'}
+                  badge={t('premium.lifetime_badge')}
+                  onSelect={() => setSelected('trazia_premium_lifetime')}
                 />
               ) : null}
             </>
           )}
         </View>
 
-        <View className="mt-6 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+        <View className="mt-6 rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
           <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
             {t('premium.features_title')}
           </Text>
@@ -205,7 +222,9 @@ export default function PaywallScreen() {
                 ? t('premium.cta_active')
                 : selected === 'trazia_premium_yearly'
                   ? t('premium.cta_yearly')
-                  : t('premium.cta_monthly')}
+                  : selected === 'trazia_premium_lifetime'
+                    ? t('premium.cta_lifetime')
+                    : t('premium.cta_monthly')}
           </Text>
         </Pressable>
 
@@ -236,7 +255,7 @@ export default function PaywallScreen() {
                   setMockPremium(false);
                   showSnackbar(t('premium.mock_off_toast'), { variant: 'info' });
                 }}
-                className="flex-1 items-center rounded-full border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-2"
+                className="flex-1 items-center rounded-full border border-border-light bg-background-light px-3 py-2 dark:border-border-dark dark:bg-background-dark"
               >
                 <Text className="text-sm font-semibold text-text-dark dark:text-text-light">
                   {t('premium.mock_off')}
@@ -247,7 +266,9 @@ export default function PaywallScreen() {
         ) : null}
 
         <Text className="mt-6 px-2 text-center text-xs text-text-muted-light dark:text-text-muted">
-          {t('premium.fineprint')}
+          {selected === 'trazia_premium_lifetime'
+            ? t('premium.fineprint_lifetime')
+            : t('premium.fineprint')}
         </Text>
       </ScrollView>
     </View>

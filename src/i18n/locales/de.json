@@ -418,6 +418,8 @@
     "cta_active": "Bereits aktiv",
     "cta_yearly": "Jährlich aktivieren",
     "cta_monthly": "Monatlich aktivieren",
+    "cta_lifetime": "Einmalig kaufen",
+    "lifetime_badge": "Für immer",
     "restore": "Käufe wiederherstellen",
     "restored_ok": "Käufe wiederhergestellt",
     "restored_none": "Keine aktiven Premium-Käufe gefunden",
@@ -428,7 +430,8 @@
     "mock_off": "Premium AUS",
     "mock_on_toast": "Mock-Premium aktiv",
     "mock_off_toast": "Mock-Premium inaktiv",
-    "fineprint": "Verlängert sich automatisch · jederzeit kündbar in den App-Store-Einstellungen."
+    "fineprint": "Verlängert sich automatisch · jederzeit kündbar in den App-Store-Einstellungen.",
+    "fineprint_lifetime": "Einmalzahlung · kein Abo · keine automatische Verlängerung. Wiederherstellbar über „Käufe wiederherstellen\"."
   },
   "backup": {
     "create_title": "Backup erstellen",
