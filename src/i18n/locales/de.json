@@ -43,7 +43,26 @@
     "failed": "Reise teilen fehlgeschlagen",
     "unavailable": "Teilen auf diesem Gerät nicht verfügbar"
   },
+  "import": {
+    "scan_title": "Boardingpass scannen",
+    "scan_hint": "Halte den Barcode deines Boardingpasses in den Rahmen — Aztec, QR oder PDF417.",
+    "invalid": "Kein gültiger Boardingpass",
+    "file_failed": "Datei konnte nicht gelesen werden",
+    "pick_file": "Aus Wallet-Datei (.pkpass)",
+    "pick_leg_title": "Flug auswählen",
+    "pick_leg_body": "Dieser Boardingpass enthält {{count}} Flüge. Welchen möchtest du importieren?",
+    "perm_denied_title": "Kein Kamerazugriff",
+    "perm_denied_body": "Erlaube den Kamerazugriff in den Einstellungen, um Boardingpässe zu scannen — oder importiere stattdessen eine .pkpass-Datei.",
+    "open_settings": "Einstellungen öffnen",
+    "close": "Schließen",
+    "airport_not_found": "Flughafen {{codes}} nicht im Datensatz — bitte manuell wählen.",
+    "dup_title": "Möglicherweise schon vorhanden",
+    "dup_body": "Es gibt bereits eine Reise mit diesem Datum bzw. dieser Flugnummer. Trotzdem importieren?",
+    "dup_cancel": "Abbrechen",
+    "dup_confirm": "Trotzdem importieren"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Boardingpass scannen",
     "save_busy": "Speichern…",
     "save_create": "Reise speichern",
     "save_update": "Änderungen speichern",

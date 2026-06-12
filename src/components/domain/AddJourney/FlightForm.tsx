@@ -56,13 +56,30 @@ const renderOperatorLabel = (op: Operator): string => `${op.code ?? '—'} · ${
 const renderVehicleLabel = (v: Vehicle): string =>
   `${v.code ?? ''} · ${v.manufacturer ?? ''} ${v.model ?? ''}`.trim();
 
+// Pre-resolved values from a boarding-pass import (IATA/carrier already mapped
+// to IDs + labels by useBoardingPassImport). All optional — only the fields we
+// could resolve are passed through.
+export interface FlightPrefill {
+  fromLocationId?: string;
+  fromLabel?: string;
+  toLocationId?: string;
+  toLabel?: string;
+  operatorId?: string;
+  operatorLabel?: string;
+  date?: string;
+  serviceNumber?: string;
+  seatNumber?: string;
+}
+
 export interface FlightFormProps {
   // When provided, the form is in edit mode: defaults are taken from the
   // existing journey + extras and onSubmit will UPDATE rather than INSERT.
   editing?: { journey: JourneyWithRefs; extras: JourneyExtras };
+  // When provided (and not editing), pre-fills a new flight from a boarding pass.
+  prefill?: FlightPrefill;
 }
 
-export function FlightForm({ editing }: FlightFormProps = {}) {
+export function FlightForm({ editing, prefill }: FlightFormProps = {}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -79,13 +96,19 @@ export function FlightForm({ editing }: FlightFormProps = {}) {
   const [submitting, setSubmitting] = useState(false);
   const [modal, setModal] = useState<ModalKind>({ kind: null });
   const [fromLabel, setFromLabel] = useState<string | undefined>(
-    editing?.journey.fromLocation ? renderLocationLabel(editing.journey.fromLocation) : undefined,
+    editing?.journey.fromLocation
+      ? renderLocationLabel(editing.journey.fromLocation)
+      : prefill?.fromLabel,
   );
   const [toLabel, setToLabel] = useState<string | undefined>(
-    editing?.journey.toLocation ? renderLocationLabel(editing.journey.toLocation) : undefined,
+    editing?.journey.toLocation
+      ? renderLocationLabel(editing.journey.toLocation)
+      : prefill?.toLabel,
   );
   const [operatorLabel, setOperatorLabel] = useState<string | undefined>(
-    editing?.journey.operator ? renderOperatorLabel(editing.journey.operator) : undefined,
+    editing?.journey.operator
+      ? renderOperatorLabel(editing.journey.operator)
+      : prefill?.operatorLabel,
   );
   const [vehicleLabel, setVehicleLabel] = useState<string | undefined>(
     editing?.journey.vehicle ? renderVehicleLabel(editing.journey.vehicle) : undefined,
@@ -116,9 +139,12 @@ export function FlightForm({ editing }: FlightFormProps = {}) {
         tags: editing.extras.tags,
       }
     : {
-        fromLocationId: '',
-        toLocationId: '',
-        date: todayIso(),
+        fromLocationId: prefill?.fromLocationId ?? '',
+        toLocationId: prefill?.toLocationId ?? '',
+        date: prefill?.date ?? todayIso(),
+        operatorId: prefill?.operatorId ?? null,
+        serviceNumber: prefill?.serviceNumber,
+        seatNumber: prefill?.seatNumber,
         companions: [],
         tags: [],
       };
@@ -229,6 +255,18 @@ export function FlightForm({ editing }: FlightFormProps = {}) {
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
       >
+        {!isEdit ? (
+          <Pressable
+            onPress={() => router.push('/import/scan')}
+            className="mb-3 mt-2 flex-row items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 py-3 active:opacity-80"
+          >
+            <Ionicons name="scan-outline" size={18} color={colors.primary} />
+            <Text className="font-semibold text-primary">
+              {t('add_journey.scan_boarding_pass')}
+            </Text>
+          </Pressable>
+        ) : null}
+
         <FormField
           label={t('add_journey.label_from')}
           required
