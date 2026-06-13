@@ -428,7 +428,9 @@
     "mock_off": "Premium OFF",
     "mock_on_toast": "Mock premium active",
     "mock_off_toast": "Mock premium inactive",
-    "fineprint": "Auto-renews · cancel anytime in your App Store settings."
+    "fineprint": "Auto-renews · cancel anytime in your App Store settings.",
+    "terms_link": "Terms of Use",
+    "privacy_link": "Privacy Policy"
   },
   "backup": {
     "create_title": "Create backup",
@@ -524,7 +526,7 @@
     "trial_granted": "{{days}} days of Trazia Pro unlocked.",
     "trial_grant_failed": "Couldn't activate the Pro trial.",
     "ad_cancelled": "Ad video was cancelled.",
-    "ad_unavailable": "Ad video not available right now.",
+    "ad_unavailable": "No ad video available right now. Please try again later.",
     "data_section": "Data",
     "data_export": "Export data",
     "data_backup": "Backup & restore",

@@ -316,11 +316,14 @@ export default function ProfileScreen() {
       } else if (result.kind === 'cancelled') {
         showSnackbar(t('profile.ad_cancelled'), { variant: 'info' });
       } else {
-        showSnackbar(t('profile.ad_unavailable'), { variant: 'error' });
+        // Not an error from the user's perspective: ad inventory simply isn't
+        // always available (esp. on first launch / in review). Present it as a
+        // neutral "try again later" notice, never a red error state.
+        showSnackbar(t('profile.ad_unavailable'), { variant: 'info' });
       }
     } catch {
       // Storage/ad failure → same user-facing message as "no ad available".
-      showSnackbar(t('profile.ad_unavailable'), { variant: 'error' });
+      showSnackbar(t('profile.ad_unavailable'), { variant: 'info' });
     } finally {
       setBusyRewarded(false);
     }

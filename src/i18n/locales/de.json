@@ -428,7 +428,9 @@
     "mock_off": "Premium AUS",
     "mock_on_toast": "Mock-Premium aktiv",
     "mock_off_toast": "Mock-Premium inaktiv",
-    "fineprint": "Verlängert sich automatisch · jederzeit kündbar in den App-Store-Einstellungen."
+    "fineprint": "Verlängert sich automatisch · jederzeit kündbar in den App-Store-Einstellungen.",
+    "terms_link": "Nutzungsbedingungen",
+    "privacy_link": "Datenschutz"
   },
   "backup": {
     "create_title": "Backup erstellen",
@@ -524,7 +526,7 @@
     "trial_granted": "{{days}} Tage Trazia Pro freigeschaltet.",
     "trial_grant_failed": "Pro-Trial konnte nicht aktiviert werden.",
     "ad_cancelled": "Werbe-Video wurde abgebrochen.",
-    "ad_unavailable": "Werbe-Video gerade nicht verfügbar.",
+    "ad_unavailable": "Gerade kein Werbe-Video verfügbar. Bitte später erneut versuchen.",
     "data_section": "Daten",
     "data_export": "Daten exportieren",
     "data_backup": "Backup & Restore",
