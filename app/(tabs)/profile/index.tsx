@@ -8,7 +8,7 @@ import { ProfileHeader } from '@/components/domain/ProfileHeader';
 import { useIsPremium } from '@/hooks/useIsPremium';
 import { useResolvedScheme } from '@/hooks/useResolvedScheme';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@/i18n/config';
-import { showRewardedAd } from '@/lib/ads/rewarded';
+import { useRewardedAd } from '@/lib/ads/useRewardedAd';
 import { adFrequency } from '@/lib/ads/units';
 import {
   canClaimVideoTrial,
@@ -201,6 +201,12 @@ export default function ProfileScreen() {
   const trialActive = proTrialUntil !== null && proTrialUntil > Date.now();
   const videoTrial = canClaimVideoTrial(lastTrialClaimedAt);
 
+  // Preload a rewarded ad while the trial is actually offerable. `isAdReady`
+  // gates the CTA: the button is only rendered once an ad has loaded, so in
+  // App Review (where no ad fills) the user never sees a button that errors.
+  const { isAdReady, showAd } = useRewardedAd(!isPremium && !trialActive);
+  const canOfferTrial = !isPremium && !trialActive && videoTrial.allowed && isAdReady;
+
   const handleNotificationsToggle = async (next: boolean): Promise<void> => {
     try {
       if (next) {
@@ -298,7 +304,7 @@ export default function ProfileScreen() {
         showSnackbar(t('profile.trial_used', { days }), { variant: 'info' });
         return;
       }
-      const result = await showRewardedAd();
+      const result = await showAd();
       if (result.kind === 'rewarded') {
         const grant = await grantTemporaryProEntitlement(
           adFrequency.rewardedTrialDays,
@@ -313,17 +319,11 @@ export default function ProfileScreen() {
         } else {
           showSnackbar(t('profile.trial_grant_failed'), { variant: 'error' });
         }
-      } else if (result.kind === 'cancelled') {
-        showSnackbar(t('profile.ad_cancelled'), { variant: 'info' });
-      } else {
-        // Not an error from the user's perspective: ad inventory simply isn't
-        // always available (esp. on first launch / in review). Present it as a
-        // neutral "try again later" notice, never a red error state.
-        showSnackbar(t('profile.ad_unavailable'), { variant: 'info' });
       }
+      // 'cancelled' (user closed the ad) and 'unavailable' (no fill / error)
+      // are silent — never show an error or red UI for a missing ad (2.1a).
     } catch {
-      // Storage/ad failure → same user-facing message as "no ad available".
-      showSnackbar(t('profile.ad_unavailable'), { variant: 'info' });
+      // Silent: a storage/ad failure must not surface as an error.
     } finally {
       setBusyRewarded(false);
     }
@@ -437,7 +437,7 @@ export default function ProfileScreen() {
         />
       </View>
 
-      {!isPremium ? (
+      {!isPremium && (trialActive || canOfferTrial) ? (
         <View className="mt-6 rounded-2xl border border-warning/40 bg-warning/10 p-4">
           <View className="flex-row items-center gap-2">
             <Ionicons name="play-circle-outline" size={20} color={colors.warning} />
@@ -445,33 +445,29 @@ export default function ProfileScreen() {
               {t('profile.trial_title', { days: adFrequency.rewardedTrialDays })}
             </Text>
           </View>
-          <Text className="mt-1 text-xs text-text-muted-light dark:text-text-muted">
-            {t('profile.trial_desc', { days: adFrequency.rewardedTrialDays })}
-          </Text>
           {trialActive ? (
             <Text className="mt-2 text-xs text-success">
               {t('profile.trial_active', { remaining: formatRemaining(proTrialUntil ?? 0) })}
             </Text>
-          ) : null}
-          <Pressable
-            onPress={handleRewardedAd}
-            disabled={busyRewarded || trialActive || !videoTrial.allowed}
-            className={`mt-3 items-center rounded-full py-3 ${
-              busyRewarded || trialActive || !videoTrial.allowed
-                ? 'bg-warning/40'
-                : 'bg-warning active:opacity-80'
-            }`}
-          >
-            <Text className="text-sm font-semibold text-background-dark">
-              {busyRewarded
-                ? t('profile.trial_loading')
-                : trialActive
-                  ? t('profile.trial_already_active')
-                  : !videoTrial.allowed
-                    ? t('profile.trial_locked', { count: videoTrial.daysRemaining })
-                    : t('profile.trial_start')}
-            </Text>
-          </Pressable>
+          ) : (
+            <>
+              <Text className="mt-1 text-xs text-text-muted-light dark:text-text-muted">
+                {t('profile.trial_desc', { days: adFrequency.rewardedTrialDays })}
+              </Text>
+              {/* Rendered only when an ad is actually loaded (canOfferTrial). */}
+              <Pressable
+                onPress={handleRewardedAd}
+                disabled={busyRewarded}
+                className={`mt-3 items-center rounded-full py-3 ${
+                  busyRewarded ? 'bg-warning/40' : 'bg-warning active:opacity-80'
+                }`}
+              >
+                <Text className="text-sm font-semibold text-background-dark">
+                  {busyRewarded ? t('profile.trial_loading') : t('profile.trial_start')}
+                </Text>
+              </Pressable>
+            </>
+          )}
         </View>
       ) : null}
 
