@@ -43,7 +43,26 @@
     "failed": "Paylaşım başarısız",
     "unavailable": "Bu cihazda paylaşım kullanılamıyor"
   },
+  "import": {
+    "scan_title": "Biniş kartını tara",
+    "scan_hint": "Biniş kartı barkodunu çerçevenin içinde tut — Aztec, QR veya PDF417.",
+    "invalid": "Geçerli bir biniş kartı değil",
+    "file_failed": "Dosya okunamadı",
+    "pick_file": "Wallet dosyasından (.pkpass)",
+    "pick_leg_title": "Bir uçuş seç",
+    "pick_leg_body": "Bu biniş kartında {{count}} uçuş var. Hangisini içe aktarmak istiyorsun?",
+    "perm_denied_title": "Kamera erişimi yok",
+    "perm_denied_body": "Biniş kartlarını taramak için Ayarlar'dan kamera erişimine izin ver — ya da bunun yerine bir .pkpass dosyası içe aktar.",
+    "open_settings": "Ayarları aç",
+    "close": "Kapat",
+    "airport_not_found": "{{codes}} havalimanı veri kümesinde yok — lütfen elle seç.",
+    "dup_title": "Zaten eklenmiş olabilir",
+    "dup_body": "Bu tarihe veya uçuş numarasına sahip bir yolculuk zaten var. Yine de içe aktarılsın mı?",
+    "dup_cancel": "İptal",
+    "dup_confirm": "Yine de içe aktar"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Biniş kartını tara",
     "save_busy": "Kaydediliyor…",
     "save_create": "Yolculuğu kaydet",
     "save_update": "Değişiklikleri kaydet",
@@ -418,6 +437,8 @@
     "cta_active": "Zaten aktif",
     "cta_yearly": "Yıllık etkinleştir",
     "cta_monthly": "Aylık etkinleştir",
+    "cta_lifetime": "Tek seferlik satın al",
+    "lifetime_badge": "Sonsuza dek",
     "restore": "Satın alımları geri yükle",
     "restored_ok": "Satın alımlar geri yüklendi",
     "restored_none": "Aktif premium satın alımı bulunamadı",
@@ -430,7 +451,8 @@
     "mock_off_toast": "Mock premium pasif",
     "fineprint": "Otomatik yenilenir · App Store ayarlarından istediğin zaman iptal edebilirsin.",
     "terms_link": "Kullanım Koşulları",
-    "privacy_link": "Gizlilik Politikası"
+    "privacy_link": "Gizlilik Politikası",
+    "fineprint_lifetime": "Tek seferlik ödeme · abonelik yok · otomatik yenileme yok. \"Satın alımları geri yükle\" ile geri yüklenebilir."
   },
   "backup": {
     "create_title": "Yedek oluştur",

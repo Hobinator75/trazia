@@ -3,9 +3,9 @@
     "on_this_day": {
       "title": "Tego dnia",
       "entry_one": "{{count}} rok temu: {{destination}}",
+      "entry_other": "{{count}} lat temu: {{destination}}",
       "entry_few": "{{count}} lata temu: {{destination}}",
-      "entry_many": "{{count}} lat temu: {{destination}}",
-      "entry_other": "{{count}} lat temu: {{destination}}"
+      "entry_many": "{{count}} lat temu: {{destination}}"
     }
   },
   "common": {
@@ -45,7 +45,26 @@
     "failed": "Nie udało się udostępnić",
     "unavailable": "Udostępnianie nie jest dostępne na tym urządzeniu"
   },
+  "import": {
+    "scan_title": "Skanuj kartę pokładową",
+    "scan_hint": "Przytrzymaj kod kreskowy karty pokładowej w ramce: Aztec, QR lub PDF417.",
+    "invalid": "Nieprawidłowa karta pokładowa",
+    "file_failed": "Nie udało się odczytać pliku",
+    "pick_file": "Z pliku Wallet (.pkpass)",
+    "pick_leg_title": "Wybierz lot",
+    "pick_leg_body": "Ta karta pokładowa zawiera {{count}} lotów. Który chcesz zaimportować?",
+    "perm_denied_title": "Brak dostępu do aparatu",
+    "perm_denied_body": "Zezwól na dostęp do aparatu w Ustawieniach, aby skanować karty pokładowe, lub zaimportuj plik .pkpass.",
+    "open_settings": "Otwórz Ustawienia",
+    "close": "Zamknij",
+    "airport_not_found": "Lotniska {{codes}} nie ma w danych: wybierz je ręcznie.",
+    "dup_title": "Być może już dodano",
+    "dup_body": "Istnieje już podróż z tą datą lub numerem lotu. Zaimportować mimo to?",
+    "dup_cancel": "Anuluj",
+    "dup_confirm": "Zaimportuj mimo to"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Skanuj kartę pokładową",
     "save_busy": "Zapisywanie…",
     "save_create": "Zapisz podróż",
     "save_update": "Zapisz zmiany",
@@ -420,6 +439,8 @@
     "cta_active": "Już aktywne",
     "cta_yearly": "Aktywuj rocznie",
     "cta_monthly": "Aktywuj miesięcznie",
+    "cta_lifetime": "Kup jednorazowo",
+    "lifetime_badge": "Na zawsze",
     "restore": "Przywróć zakupy",
     "restored_ok": "Zakupy przywrócone",
     "restored_none": "Nie znaleziono aktywnych zakupów Premium",
@@ -432,7 +453,8 @@
     "mock_off_toast": "Mock Premium nieaktywny",
     "fineprint": "Odnawia się automatycznie · możesz anulować w każdej chwili w ustawieniach App Store.",
     "terms_link": "Warunki korzystania",
-    "privacy_link": "Polityka prywatności"
+    "privacy_link": "Polityka prywatności",
+    "fineprint_lifetime": "Płatność jednorazowa · bez subskrypcji · bez automatycznego odnawiania. Można przywrócić przez \"Przywróć zakupy\"."
   },
   "backup": {
     "create_title": "Utwórz kopię zapasową",
@@ -519,8 +541,6 @@
     "trial_title": "{{days}} dni Trazia Pro",
     "trial_desc": "Obejrzyj krótką reklamę i odblokuj Pro na {{days}} dni (bez reklam, wszystkie funkcje premium). Raz na 60 dni.",
     "trial_locked_one": "Ponownie dostępne za {{count}} dzień",
-    "trial_locked_few": "Ponownie dostępne za {{count}} dni",
-    "trial_locked_many": "Ponownie dostępne za {{count}} dni",
     "trial_locked_other": "Ponownie dostępne za {{count}} dni",
     "trial_active": "Okres próbny Pro aktywny · pozostało {{remaining}}",
     "trial_start": "Uruchom reklamę wideo",
@@ -542,7 +562,9 @@
     "legal_terms": "Regulamin",
     "feedback": "Wyślij opinię",
     "mail_client_missing": "Nie znaleziono klienta poczty.",
-    "mail_client_unavailable": "Klient poczty niedostępny"
+    "mail_client_unavailable": "Klient poczty niedostępny",
+    "trial_locked_few": "Ponownie dostępne za {{count}} dni",
+    "trial_locked_many": "Ponownie dostępne za {{count}} dni"
   },
   "legal": {
     "imprint": {

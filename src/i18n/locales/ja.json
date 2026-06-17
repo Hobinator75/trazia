@@ -42,7 +42,26 @@
     "failed": "シェアに失敗しました",
     "unavailable": "この端末ではシェアを利用できません"
   },
+  "import": {
+    "scan_title": "搭乗券をスキャン",
+    "scan_hint": "搭乗券のバーコードを枠内に合わせてください — Aztec、QR、PDF417。",
+    "invalid": "有効な搭乗券ではありません",
+    "file_failed": "ファイルを読み込めませんでした",
+    "pick_file": "Wallet ファイルから (.pkpass)",
+    "pick_leg_title": "便を選択",
+    "pick_leg_body": "この搭乗券には {{count}} 便分が含まれています。どれを取り込みますか？",
+    "perm_denied_title": "カメラにアクセスできません",
+    "perm_denied_body": "搭乗券をスキャンするには設定でカメラへのアクセスを許可してください — または .pkpass ファイルを取り込んでください。",
+    "open_settings": "設定を開く",
+    "close": "閉じる",
+    "airport_not_found": "空港 {{codes}} はデータセットにありません — 手動で選択してください。",
+    "dup_title": "すでに追加済みかもしれません",
+    "dup_body": "同じ日付または便名の旅がすでにあります。それでも取り込みますか？",
+    "dup_cancel": "キャンセル",
+    "dup_confirm": "それでも取り込む"
+  },
   "add_journey": {
+    "scan_boarding_pass": "搭乗券をスキャン",
     "save_busy": "保存中…",
     "save_create": "旅を保存",
     "save_update": "変更を保存",
@@ -417,6 +436,8 @@
     "cta_active": "すでに有効です",
     "cta_yearly": "年額プランを開始",
     "cta_monthly": "月額プランを開始",
+    "cta_lifetime": "買い切り",
+    "lifetime_badge": "ずっと",
     "restore": "購入を復元",
     "restored_ok": "購入を復元しました",
     "restored_none": "有効なPremiumの購入が見つかりませんでした",
@@ -429,7 +450,8 @@
     "mock_off_toast": "モックPremiumが無効です",
     "fineprint": "自動更新されます · App Storeの設定からいつでも解約できます。",
     "terms_link": "利用規約",
-    "privacy_link": "プライバシーポリシー"
+    "privacy_link": "プライバシーポリシー",
+    "fineprint_lifetime": "一度きりのお支払い · サブスクなし · 自動更新なし。「購入を復元」で復元できます。"
   },
   "backup": {
     "create_title": "バックアップを作成",

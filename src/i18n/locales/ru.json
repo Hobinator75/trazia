@@ -3,9 +3,9 @@
     "on_this_day": {
       "title": "В этот день",
       "entry_one": "{{count}} год назад: {{destination}}",
+      "entry_other": "{{count}} лет назад: {{destination}}",
       "entry_few": "{{count}} года назад: {{destination}}",
-      "entry_many": "{{count}} лет назад: {{destination}}",
-      "entry_other": "{{count}} лет назад: {{destination}}"
+      "entry_many": "{{count}} лет назад: {{destination}}"
     }
   },
   "common": {
@@ -45,7 +45,26 @@
     "failed": "Не удалось поделиться",
     "unavailable": "Поделиться на этом устройстве нельзя"
   },
+  "import": {
+    "scan_title": "Сканировать посадочный талон",
+    "scan_hint": "Поместите штрихкод посадочного талона в рамку — Aztec, QR или PDF417.",
+    "invalid": "Это не действительный посадочный талон",
+    "file_failed": "Не удалось прочитать файл",
+    "pick_file": "Из файла Wallet (.pkpass)",
+    "pick_leg_title": "Выберите перелёт",
+    "pick_leg_body": "В этом посадочном талоне {{count}} перелётов. Какой импортировать?",
+    "perm_denied_title": "Нет доступа к камере",
+    "perm_denied_body": "Разрешите доступ к камере в настройках, чтобы сканировать посадочные талоны — или импортируйте файл .pkpass.",
+    "open_settings": "Открыть настройки",
+    "close": "Закрыть",
+    "airport_not_found": "Аэропорта {{codes}} нет в базе — выберите его вручную.",
+    "dup_title": "Возможно, уже добавлено",
+    "dup_body": "Путешествие с такой датой или номером рейса уже есть. Всё равно импортировать?",
+    "dup_cancel": "Отмена",
+    "dup_confirm": "Всё равно импортировать"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Сканировать посадочный талон",
     "save_busy": "Сохранение…",
     "save_create": "Сохранить путешествие",
     "save_update": "Сохранить изменения",
@@ -420,6 +439,8 @@
     "cta_active": "Уже активно",
     "cta_yearly": "Подключить на год",
     "cta_monthly": "Подключить на месяц",
+    "cta_lifetime": "Купить навсегда",
+    "lifetime_badge": "Навсегда",
     "restore": "Восстановить покупки",
     "restored_ok": "Покупки восстановлены",
     "restored_none": "Активных покупок Premium не найдено",
@@ -432,7 +453,8 @@
     "mock_off_toast": "Тестовый Premium отключён",
     "fineprint": "Продлевается автоматически · отменить можно в любой момент в настройках App Store.",
     "terms_link": "Условия использования",
-    "privacy_link": "Политика конфиденциальности"
+    "privacy_link": "Политика конфиденциальности",
+    "fineprint_lifetime": "Разовый платёж · без подписки · без автопродления. Восстанавливается через «Восстановить покупки»."
   },
   "backup": {
     "create_title": "Создать резервную копию",
@@ -519,8 +541,6 @@
     "trial_title": "{{days}} дней Trazia Pro",
     "trial_desc": "Посмотрите короткую рекламу и откройте Pro на {{days}} дней (без рекламы, все премиум-функции). Раз в 60 дней.",
     "trial_locked_one": "Снова доступно через {{count}} день",
-    "trial_locked_few": "Снова доступно через {{count}} дня",
-    "trial_locked_many": "Снова доступно через {{count}} дней",
     "trial_locked_other": "Снова доступно через {{count}} дней",
     "trial_active": "Пробный Pro активен · осталось {{remaining}}",
     "trial_start": "Запустить рекламный ролик",
@@ -542,7 +562,9 @@
     "legal_terms": "Условия",
     "feedback": "Отправить отзыв",
     "mail_client_missing": "Почтовый клиент не найден.",
-    "mail_client_unavailable": "Почтовый клиент недоступен"
+    "mail_client_unavailable": "Почтовый клиент недоступен",
+    "trial_locked_few": "Снова доступно через {{count}} дня",
+    "trial_locked_many": "Снова доступно через {{count}} дней"
   },
   "legal": {
     "imprint": {

@@ -3,8 +3,8 @@
     "on_this_day": {
       "title": "En este día",
       "entry_one": "Hace {{count}} año: {{destination}}",
-      "entry_many": "Hace {{count}} años: {{destination}}",
-      "entry_other": "Hace {{count}} años: {{destination}}"
+      "entry_other": "Hace {{count}} años: {{destination}}",
+      "entry_many": "Hace {{count}} años: {{destination}}"
     }
   },
   "common": {
@@ -44,7 +44,26 @@
     "failed": "No se pudo compartir",
     "unavailable": "Compartir no está disponible en este dispositivo"
   },
+  "import": {
+    "scan_title": "Escanear tarjeta de embarque",
+    "scan_hint": "Mantén el código de barras de tu tarjeta de embarque dentro del marco: Aztec, QR o PDF417.",
+    "invalid": "No es una tarjeta de embarque válida",
+    "file_failed": "No se pudo leer el archivo",
+    "pick_file": "Desde archivo Wallet (.pkpass)",
+    "pick_leg_title": "Elige un vuelo",
+    "pick_leg_body": "Esta tarjeta de embarque tiene {{count}} vuelos. ¿Cuál quieres importar?",
+    "perm_denied_title": "Sin acceso a la cámara",
+    "perm_denied_body": "Permite el acceso a la cámara en los Ajustes para escanear tarjetas de embarque, o importa un archivo .pkpass.",
+    "open_settings": "Abrir Ajustes",
+    "close": "Cerrar",
+    "airport_not_found": "El aeropuerto {{codes}} no está en los datos: selecciónalo manualmente.",
+    "dup_title": "Puede que ya esté añadido",
+    "dup_body": "Ya hay un viaje con esta fecha o número de vuelo. ¿Importar de todos modos?",
+    "dup_cancel": "Cancelar",
+    "dup_confirm": "Importar de todos modos"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Escanear tarjeta de embarque",
     "save_busy": "Guardando…",
     "save_create": "Guardar viaje",
     "save_update": "Guardar cambios",
@@ -419,6 +438,8 @@
     "cta_active": "Ya está activo",
     "cta_yearly": "Activar plan anual",
     "cta_monthly": "Activar plan mensual",
+    "cta_lifetime": "Comprar una vez",
+    "lifetime_badge": "Para siempre",
     "restore": "Restaurar compras",
     "restored_ok": "Compras restauradas",
     "restored_none": "No se encontraron compras Premium activas",
@@ -431,7 +452,8 @@
     "mock_off_toast": "Premium de prueba inactivo",
     "fineprint": "Se renueva automáticamente · cancela cuando quieras en los ajustes de tu App Store.",
     "terms_link": "Condiciones de uso",
-    "privacy_link": "Política de privacidad"
+    "privacy_link": "Política de privacidad",
+    "fineprint_lifetime": "Pago único · sin suscripción · sin renovación automática. Recuperable con \"Restaurar compras\"."
   },
   "backup": {
     "create_title": "Crear copia de seguridad",
@@ -518,7 +540,6 @@
     "trial_title": "{{days}} días de Trazia Pro",
     "trial_desc": "Mira un anuncio corto y desbloquea Pro durante {{days}} días (sin anuncios, todas las funciones premium). Una vez cada 60 días.",
     "trial_locked_one": "Disponible de nuevo en {{count}} día",
-    "trial_locked_many": "Disponible de nuevo en {{count}} días",
     "trial_locked_other": "Disponible de nuevo en {{count}} días",
     "trial_active": "Prueba Pro activa · queda {{remaining}}",
     "trial_start": "Iniciar el vídeo del anuncio",
@@ -540,7 +561,8 @@
     "legal_terms": "Condiciones",
     "feedback": "Enviar comentarios",
     "mail_client_missing": "No se encontró ningún cliente de correo.",
-    "mail_client_unavailable": "Cliente de correo no disponible"
+    "mail_client_unavailable": "Cliente de correo no disponible",
+    "trial_locked_many": "Disponible de nuevo en {{count}} días"
   },
   "legal": {
     "imprint": {

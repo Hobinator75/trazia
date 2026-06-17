@@ -43,7 +43,26 @@
     "failed": "Delen mislukt",
     "unavailable": "Delen is niet beschikbaar op dit apparaat"
   },
+  "import": {
+    "scan_title": "Instapkaart scannen",
+    "scan_hint": "Houd de barcode van je instapkaart binnen het kader: Aztec, QR of PDF417.",
+    "invalid": "Geen geldige instapkaart",
+    "file_failed": "Kon het bestand niet lezen",
+    "pick_file": "Vanuit Wallet-bestand (.pkpass)",
+    "pick_leg_title": "Kies een vlucht",
+    "pick_leg_body": "Deze instapkaart bevat {{count}} vluchten. Welke wil je importeren?",
+    "perm_denied_title": "Geen cameratoegang",
+    "perm_denied_body": "Geef cameratoegang in Instellingen om instapkaarten te scannen, of importeer een .pkpass-bestand.",
+    "open_settings": "Instellingen openen",
+    "close": "Sluiten",
+    "airport_not_found": "Luchthaven {{codes}} staat niet in de gegevens: kies hem handmatig.",
+    "dup_title": "Mogelijk al toegevoegd",
+    "dup_body": "Er is al een reis met deze datum of dit vluchtnummer. Toch importeren?",
+    "dup_cancel": "Annuleren",
+    "dup_confirm": "Toch importeren"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Instapkaart scannen",
     "save_busy": "Opslaan…",
     "save_create": "Reis opslaan",
     "save_update": "Wijzigingen opslaan",
@@ -418,6 +437,8 @@
     "cta_active": "Al actief",
     "cta_yearly": "Jaarlijks activeren",
     "cta_monthly": "Maandelijks activeren",
+    "cta_lifetime": "Eenmalig kopen",
+    "lifetime_badge": "Voor altijd",
     "restore": "Aankopen herstellen",
     "restored_ok": "Aankopen hersteld",
     "restored_none": "Geen actieve premiumaankopen gevonden",
@@ -430,7 +451,8 @@
     "mock_off_toast": "Mock-premium inactief",
     "fineprint": "Verlengt automatisch · altijd opzegbaar in je App Store-instellingen.",
     "terms_link": "Gebruiksvoorwaarden",
-    "privacy_link": "Privacybeleid"
+    "privacy_link": "Privacybeleid",
+    "fineprint_lifetime": "Eenmalige betaling · geen abonnement · geen automatische verlenging. Te herstellen via \"Aankopen herstellen\"."
   },
   "backup": {
     "create_title": "Back-up maken",

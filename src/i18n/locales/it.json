@@ -3,8 +3,8 @@
     "on_this_day": {
       "title": "In questo giorno",
       "entry_one": "{{count}} anno fa: {{destination}}",
-      "entry_many": "{{count}} anni fa: {{destination}}",
-      "entry_other": "{{count}} anni fa: {{destination}}"
+      "entry_other": "{{count}} anni fa: {{destination}}",
+      "entry_many": "{{count}} anni fa: {{destination}}"
     }
   },
   "common": {
@@ -44,7 +44,26 @@
     "failed": "Condivisione non riuscita",
     "unavailable": "Condivisione non disponibile su questo dispositivo"
   },
+  "import": {
+    "scan_title": "Scansiona la carta d'imbarco",
+    "scan_hint": "Tieni il codice a barre della tua carta d'imbarco dentro il riquadro: Aztec, QR o PDF417.",
+    "invalid": "Carta d'imbarco non valida",
+    "file_failed": "Impossibile leggere il file",
+    "pick_file": "Da file Wallet (.pkpass)",
+    "pick_leg_title": "Scegli un volo",
+    "pick_leg_body": "Questa carta d'imbarco contiene {{count}} voli. Quale vuoi importare?",
+    "perm_denied_title": "Nessun accesso alla fotocamera",
+    "perm_denied_body": "Consenti l'accesso alla fotocamera nelle Impostazioni per scansionare le carte d'imbarco, oppure importa un file .pkpass.",
+    "open_settings": "Apri Impostazioni",
+    "close": "Chiudi",
+    "airport_not_found": "L'aeroporto {{codes}} non è nei dati: selezionalo manualmente.",
+    "dup_title": "Forse già aggiunto",
+    "dup_body": "Esiste già un viaggio con questa data o questo numero di volo. Importare comunque?",
+    "dup_cancel": "Annulla",
+    "dup_confirm": "Importa comunque"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Scansiona la carta d'imbarco",
     "save_busy": "Salvataggio…",
     "save_create": "Salva viaggio",
     "save_update": "Salva modifiche",
@@ -419,6 +438,8 @@
     "cta_active": "Già attivo",
     "cta_yearly": "Attiva piano annuale",
     "cta_monthly": "Attiva piano mensile",
+    "cta_lifetime": "Acquista una volta",
+    "lifetime_badge": "Per sempre",
     "restore": "Ripristina acquisti",
     "restored_ok": "Acquisti ripristinati",
     "restored_none": "Nessun acquisto Premium attivo trovato",
@@ -431,7 +452,8 @@
     "mock_off_toast": "Mock Premium inattivo",
     "fineprint": "Si rinnova automaticamente · disdici quando vuoi nelle impostazioni dell'App Store.",
     "terms_link": "Condizioni d'uso",
-    "privacy_link": "Informativa sulla privacy"
+    "privacy_link": "Informativa sulla privacy",
+    "fineprint_lifetime": "Pagamento unico · nessun abbonamento · nessun rinnovo automatico. Recuperabile tramite \"Ripristina acquisti\"."
   },
   "backup": {
     "create_title": "Crea backup",
@@ -518,7 +540,6 @@
     "trial_title": "{{days}} giorni di Trazia Pro",
     "trial_desc": "Guarda un breve annuncio e sblocca Pro per {{days}} giorni (senza pubblicità, tutte le funzioni premium). Una volta ogni 60 giorni.",
     "trial_locked_one": "Di nuovo disponibile tra {{count}} giorno",
-    "trial_locked_many": "Di nuovo disponibile tra {{count}} giorni",
     "trial_locked_other": "Di nuovo disponibile tra {{count}} giorni",
     "trial_active": "Prova Pro attiva · {{remaining}} rimasti",
     "trial_start": "Avvia il video pubblicitario",
@@ -540,7 +561,8 @@
     "legal_terms": "Termini",
     "feedback": "Invia feedback",
     "mail_client_missing": "Nessun client email trovato.",
-    "mail_client_unavailable": "Client email non disponibile"
+    "mail_client_unavailable": "Client email non disponibile",
+    "trial_locked_many": "Di nuovo disponibile tra {{count}} giorni"
   },
   "legal": {
     "imprint": {

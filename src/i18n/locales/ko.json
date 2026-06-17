@@ -42,7 +42,26 @@
     "failed": "공유에 실패했어요",
     "unavailable": "이 기기에서는 공유를 사용할 수 없어요"
   },
+  "import": {
+    "scan_title": "탑승권 스캔",
+    "scan_hint": "탑승권 바코드를 프레임 안에 맞춰 주세요 — Aztec, QR 또는 PDF417.",
+    "invalid": "유효한 탑승권이 아니에요",
+    "file_failed": "파일을 읽을 수 없어요",
+    "pick_file": "Wallet 파일에서 (.pkpass)",
+    "pick_leg_title": "항공편 선택",
+    "pick_leg_body": "이 탑승권에는 {{count}}개의 항공편이 있어요. 어떤 것을 가져올까요?",
+    "perm_denied_title": "카메라 접근 권한 없음",
+    "perm_denied_body": "탑승권을 스캔하려면 설정에서 카메라 접근을 허용해 주세요 — 또는 .pkpass 파일을 가져오세요.",
+    "open_settings": "설정 열기",
+    "close": "닫기",
+    "airport_not_found": "{{codes}} 공항이 데이터셋에 없어요 — 직접 선택해 주세요.",
+    "dup_title": "이미 추가했을 수도 있어요",
+    "dup_body": "같은 날짜나 항공편 번호의 여행이 이미 있어요. 그래도 가져올까요?",
+    "dup_cancel": "취소",
+    "dup_confirm": "그래도 가져오기"
+  },
   "add_journey": {
+    "scan_boarding_pass": "탑승권 스캔",
     "save_busy": "저장 중…",
     "save_create": "여행 저장",
     "save_update": "변경 사항 저장",
@@ -417,6 +436,8 @@
     "cta_active": "이미 사용 중",
     "cta_yearly": "연간 결제로 활성화",
     "cta_monthly": "월간 결제로 활성화",
+    "cta_lifetime": "한 번만 구매",
+    "lifetime_badge": "평생",
     "restore": "구매 복원",
     "restored_ok": "구매가 복원되었어요",
     "restored_none": "활성화된 프리미엄 구매를 찾지 못했어요",
@@ -429,7 +450,8 @@
     "mock_off_toast": "목 프리미엄 비활성화됨",
     "fineprint": "자동 갱신 · App Store 설정에서 언제든지 해지할 수 있어요.",
     "terms_link": "이용약관",
-    "privacy_link": "개인정보 처리방침"
+    "privacy_link": "개인정보 처리방침",
+    "fineprint_lifetime": "한 번 결제 · 구독 없음 · 자동 갱신 없음. \"구매 복원\"으로 복원할 수 있어요."
   },
   "backup": {
     "create_title": "백업 만들기",

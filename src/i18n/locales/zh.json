@@ -42,7 +42,26 @@
     "failed": "分享失败",
     "unavailable": "此设备不支持分享"
   },
+  "import": {
+    "scan_title": "扫描登机牌",
+    "scan_hint": "将登机牌条码对准取景框内 — Aztec、QR 或 PDF417。",
+    "invalid": "不是有效的登机牌",
+    "file_failed": "无法读取文件",
+    "pick_file": "从 Wallet 文件 (.pkpass)",
+    "pick_leg_title": "选择一段航班",
+    "pick_leg_body": "这张登机牌包含 {{count}} 段航班。要导入哪一段？",
+    "perm_denied_title": "无相机权限",
+    "perm_denied_body": "请在设置中允许相机权限以扫描登机牌 — 或改为导入 .pkpass 文件。",
+    "open_settings": "打开设置",
+    "close": "关闭",
+    "airport_not_found": "数据集中没有机场 {{codes}} — 请手动选择。",
+    "dup_title": "可能已添加",
+    "dup_body": "已有相同日期或航班号的旅程。仍要导入吗？",
+    "dup_cancel": "取消",
+    "dup_confirm": "仍然导入"
+  },
   "add_journey": {
+    "scan_boarding_pass": "扫描登机牌",
     "save_busy": "保存中…",
     "save_create": "保存旅程",
     "save_update": "保存修改",
@@ -417,6 +436,8 @@
     "cta_active": "已生效",
     "cta_yearly": "开通年度版",
     "cta_monthly": "开通月度版",
+    "cta_lifetime": "一次买断",
+    "lifetime_badge": "永久",
     "restore": "恢复购买",
     "restored_ok": "购买已恢复",
     "restored_none": "未找到有效的 Premium 购买",
@@ -429,7 +450,8 @@
     "mock_off_toast": "模拟 Premium 已停用",
     "fineprint": "自动续订 · 随时可在 App Store 设置中取消。",
     "terms_link": "使用条款",
-    "privacy_link": "隐私政策"
+    "privacy_link": "隐私政策",
+    "fineprint_lifetime": "一次性付款 · 无订阅 · 不自动续订。可通过“恢复购买”找回。"
   },
   "backup": {
     "create_title": "创建备份",

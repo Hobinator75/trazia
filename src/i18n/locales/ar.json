@@ -2,12 +2,12 @@
   "notifications": {
     "on_this_day": {
       "title": "في مثل هذا اليوم",
-      "entry_zero": "قبل {{count}} سنة: {{destination}}",
       "entry_one": "قبل سنة واحدة: {{destination}}",
+      "entry_other": "قبل {{count}} سنة: {{destination}}",
+      "entry_zero": "قبل {{count}} سنة: {{destination}}",
       "entry_two": "قبل سنتين: {{destination}}",
       "entry_few": "قبل {{count}} سنوات: {{destination}}",
-      "entry_many": "قبل {{count}} سنة: {{destination}}",
-      "entry_other": "قبل {{count}} سنة: {{destination}}"
+      "entry_many": "قبل {{count}} سنة: {{destination}}"
     }
   },
   "common": {
@@ -47,7 +47,26 @@
     "failed": "تعذّرت المشاركة",
     "unavailable": "المشاركة غير متاحة على هذا الجهاز"
   },
+  "import": {
+    "scan_title": "مسح بطاقة الصعود",
+    "scan_hint": "ضع الرمز الشريطي لبطاقة الصعود داخل الإطار — Aztec أو QR أو PDF417.",
+    "invalid": "ليست بطاقة صعود صالحة",
+    "file_failed": "تعذّرت قراءة الملف",
+    "pick_file": "من ملف Wallet ‏(.pkpass)",
+    "pick_leg_title": "اختر رحلة طيران",
+    "pick_leg_body": "تحتوي بطاقة الصعود هذه على {{count}} رحلات طيران. أيّها تريد استيراده؟",
+    "perm_denied_title": "لا يوجد وصول إلى الكاميرا",
+    "perm_denied_body": "اسمح بالوصول إلى الكاميرا من الإعدادات لمسح بطاقات الصعود — أو استورد ملف ‎.pkpass بدلاً من ذلك.",
+    "open_settings": "فتح الإعدادات",
+    "close": "إغلاق",
+    "airport_not_found": "المطار {{codes}} غير موجود في مجموعة البيانات — يُرجى اختياره يدوياً.",
+    "dup_title": "ربما تمت إضافته مسبقاً",
+    "dup_body": "توجد بالفعل رحلة بهذا التاريخ أو رقم الرحلة. هل تريد الاستيراد على أي حال؟",
+    "dup_cancel": "إلغاء",
+    "dup_confirm": "استيراد على أي حال"
+  },
   "add_journey": {
+    "scan_boarding_pass": "مسح بطاقة الصعود",
     "save_busy": "جارٍ الحفظ…",
     "save_create": "حفظ الرحلة",
     "save_update": "حفظ التغييرات",
@@ -422,6 +441,8 @@
     "cta_active": "مفعّل بالفعل",
     "cta_yearly": "تفعيل الاشتراك السنوي",
     "cta_monthly": "تفعيل الاشتراك الشهري",
+    "cta_lifetime": "شراء لمرة واحدة",
+    "lifetime_badge": "للأبد",
     "restore": "استعادة المشتريات",
     "restored_ok": "تمت استعادة المشتريات",
     "restored_none": "لم يتم العثور على مشتريات Premium نشطة",
@@ -434,7 +455,8 @@
     "mock_off_toast": "محاكاة Premium معطّلة",
     "fineprint": "يتجدّد تلقائياً · يمكنك الإلغاء في أي وقت من إعدادات App Store.",
     "terms_link": "شروط الاستخدام",
-    "privacy_link": "سياسة الخصوصية"
+    "privacy_link": "سياسة الخصوصية",
+    "fineprint_lifetime": "دفعة واحدة · بدون اشتراك · بدون تجديد تلقائي. يمكن استعادتها عبر «استعادة المشتريات»."
   },
   "backup": {
     "create_title": "إنشاء نسخة احتياطية",
@@ -520,11 +542,7 @@
     "analytics_desc": "أحداث استخدام مجهولة الهوية (PostHog). تساعدنا في ترتيب الأولويات — بموافقتك.",
     "trial_title": "{{days}} يوم من Trazia Pro",
     "trial_desc": "شاهد إعلاناً قصيراً وافتح Pro لمدة {{days}} يوم (بلا إعلانات، جميع المزايا المميزة). مرة واحدة كل 60 يوماً.",
-    "trial_locked_zero": "متاح مجدداً خلال {{count}} يوم",
     "trial_locked_one": "متاح مجدداً خلال يوم واحد",
-    "trial_locked_two": "متاح مجدداً خلال يومين",
-    "trial_locked_few": "متاح مجدداً خلال {{count}} أيام",
-    "trial_locked_many": "متاح مجدداً خلال {{count}} يوماً",
     "trial_locked_other": "متاح مجدداً خلال {{count}} يوم",
     "trial_active": "تجربة Pro مفعّلة · تبقّى {{remaining}}",
     "trial_start": "تشغيل فيديو الإعلان",
@@ -546,7 +564,11 @@
     "legal_terms": "الشروط والأحكام",
     "feedback": "إرسال ملاحظات",
     "mail_client_missing": "لم يتم العثور على تطبيق بريد إلكتروني.",
-    "mail_client_unavailable": "تطبيق البريد غير متاح"
+    "mail_client_unavailable": "تطبيق البريد غير متاح",
+    "trial_locked_zero": "متاح مجدداً خلال {{count}} يوم",
+    "trial_locked_two": "متاح مجدداً خلال يومين",
+    "trial_locked_few": "متاح مجدداً خلال {{count}} أيام",
+    "trial_locked_many": "متاح مجدداً خلال {{count}} يوماً"
   },
   "legal": {
     "imprint": {
