@@ -1,7 +1,19 @@
 import type { JourneyWithRefs } from '@/db/repositories/journey.repository';
 
+// Journey dates are stored as plain calendar dates ('yyyy-mm-dd'). `new
+// Date('2026-01-10')` parses as UTC midnight, which then renders as the
+// *previous* day for users in negative UTC offsets — wrong, and now visible
+// to the Americas/Asia locales added in 1.2. Parse the y/m/d parts into a
+// LOCAL date so the displayed day always matches the stored calendar date.
+// Full ISO timestamps (with a time component) keep their absolute parsing.
+function parseDisplayDate(iso: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(iso);
+}
+
 export function formatDate(iso: string): string {
-  const d = new Date(iso);
+  const d = parseDisplayDate(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString('de-DE', {
     day: '2-digit',
@@ -11,7 +23,7 @@ export function formatDate(iso: string): string {
 }
 
 export function formatDateLong(iso: string): string {
-  const d = new Date(iso);
+  const d = parseDisplayDate(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString('de-DE', {
     weekday: 'long',
