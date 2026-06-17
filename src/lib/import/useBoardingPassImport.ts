@@ -70,6 +70,7 @@ export function useBoardingPassImport() {
       fromLocationId: from?.id,
       toLocationId: to?.id,
       serviceNumber: leg.flightNumber,
+      ...(operator ? { operatorId: operator.id } : {}),
     });
 
     if (duplicate) {

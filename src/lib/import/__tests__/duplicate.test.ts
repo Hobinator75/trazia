@@ -30,9 +30,7 @@ describe('isSameFlight', () => {
   });
 
   it('does not match a different date', () => {
-    expect(
-      isSameFlight(flight({}), { date: '2026-08-15', serviceNumber: '834' }),
-    ).toBe(false);
+    expect(isSameFlight(flight({}), { date: '2026-08-15', serviceNumber: '834' })).toBe(false);
   });
 
   it('does not match a different route and different number', () => {
@@ -50,6 +48,35 @@ describe('isSameFlight', () => {
     expect(
       isSameFlight(flight({ mode: 'train' }), { date: '2026-08-14', serviceNumber: '834' }),
     ).toBe(false);
+  });
+
+  // Regression: same flight number on the same day but different carriers
+  // (e.g. LH 400 vs UA 400) are distinct flights, not a re-import.
+  it('does NOT match same number when carriers differ', () => {
+    const existing = flight({ serviceNumber: '400', operatorId: 'op-lh' });
+    expect(
+      isSameFlight(existing, {
+        date: '2026-08-14',
+        serviceNumber: 'UA400',
+        operatorId: 'op-ua',
+        // Different route too, so only the (gated) number branch could match.
+        fromLocationId: 'loc-x',
+        toLocationId: 'loc-y',
+      }),
+    ).toBe(false);
+  });
+
+  it('still matches same number + same carrier (true re-import)', () => {
+    const existing = flight({ serviceNumber: '400', operatorId: 'op-lh' });
+    expect(
+      isSameFlight(existing, { date: '2026-08-14', serviceNumber: 'LH400', operatorId: 'op-lh' }),
+    ).toBe(true);
+  });
+
+  it('falls back to number-only match when the candidate carrier is unknown', () => {
+    const existing = flight({ serviceNumber: '400', operatorId: 'op-lh' });
+    // No operatorId on the candidate (IATA carrier not in the dataset).
+    expect(isSameFlight(existing, { date: '2026-08-14', serviceNumber: '400' })).toBe(true);
   });
 });
 

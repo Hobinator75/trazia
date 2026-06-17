@@ -8,6 +8,7 @@ export interface FlightCandidate {
   fromLocationId?: string;
   toLocationId?: string;
   serviceNumber?: string; // e.g. '834'
+  operatorId?: string; // resolved carrier, when the IATA code matched the dataset
 }
 
 export interface ExistingFlight {
@@ -28,8 +29,15 @@ const numericKey = (s: string | null | undefined): string =>
 export const isSameFlight = (existing: ExistingFlight, candidate: FlightCandidate): boolean => {
   if (existing.mode !== 'flight' || existing.date !== candidate.date) return false;
 
+  // Same flight number is only a duplicate signal when the carriers match —
+  // LH 400 and UA 400 on the same day are different flights, not a re-import.
+  // When either side's carrier is unknown (IATA code not in the dataset) we
+  // can't distinguish, so we fall back to number-only matching to stay safe.
+  const carriersConflict =
+    !!candidate.operatorId && !!existing.operatorId && candidate.operatorId !== existing.operatorId;
   const candNumber = numericKey(candidate.serviceNumber);
-  const sameNumber = candNumber !== '' && numericKey(existing.serviceNumber) === candNumber;
+  const sameNumber =
+    candNumber !== '' && numericKey(existing.serviceNumber) === candNumber && !carriersConflict;
 
   const sameRoute =
     !!candidate.fromLocationId &&
