@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: Mai 2026
+Stand: Juni 2026
 
 Trazia ist eine lokal-zentrierte Reise-Tracking-App. Die folgenden Punkte
 beschreiben, welche Daten verarbeitet werden, zu welchem Zweck und an wen
@@ -67,6 +67,17 @@ bietet Trazia eine Orts- und Adress-Suche mit Vorschlägen an. Dies ist der
 - Beim Speichern einer Reise findet **keine** Übertragung statt. Ohne
   Internetverbindung oder bei einem Fehler erscheinen einfach keine
   Vorschläge — Orte lassen sich jederzeit als Freitext eingeben.
+
+### Kamera — Boardingpass-Scan
+
+Du kannst Flüge importieren, indem du den Barcode deines Boardingpasses
+scannst. Die Kamera wird **ausschließlich** zum Scannen des Barcodes
+genutzt. Die Verarbeitung findet **vollständig auf deinem Gerät** statt: Es
+werden **keine Fotos gespeichert** und **nichts übertragen**. Aus dem Barcode
+übernehmen wir nur die **Flugdaten** (Strecke, Flugnummer, Datum, Sitzplatz);
+**Name und Buchungscode (PNR) werden verworfen** und nicht gespeichert. Das
+Gleiche gilt für den Import einer **.pkpass-Datei** aus Apple Wallet — die
+Datei wird lokal gelesen, nichts verlässt dein Gerät.
 
 ### In-App-Käufe (Apple App Store)
 

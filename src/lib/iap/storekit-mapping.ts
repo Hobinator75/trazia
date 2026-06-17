@@ -6,9 +6,19 @@
 
 import type { OfferingsView, ProductId } from './types';
 
-export const STOREKIT_PRODUCT_IDS = [
+// Auto-renewing subscriptions — fetched with StoreKit type 'subs'.
+export const SUBSCRIPTION_PRODUCT_IDS = [
   'trazia_premium_monthly',
   'trazia_premium_yearly',
+] as const satisfies readonly ProductId[];
+
+// One-time non-consumable lifetime unlock — fetched with StoreKit type 'in-app'.
+export const LIFETIME_PRODUCT_ID = 'trazia_premium_lifetime' satisfies ProductId;
+
+// Every product we manage, across both StoreKit product types.
+export const STOREKIT_PRODUCT_IDS = [
+  ...SUBSCRIPTION_PRODUCT_IDS,
+  LIFETIME_PRODUCT_ID,
 ] as const satisfies readonly ProductId[];
 
 // Static German bullets, kept identical to the mock adapter's copy.
@@ -21,6 +31,12 @@ const YEARLY_BULLETS = [
 const MONTHLY_BULLETS = [
   'Unbegrenzt Fotos pro Reise',
   'Premium-Achievements + Wrapped-Story',
+  'Werbefrei',
+];
+const LIFETIME_BULLETS = [
+  'Einmal zahlen, für immer behalten',
+  'Alle Premium-Features',
+  'Kein Abo, keine Verlängerung',
   'Werbefrei',
 ];
 
@@ -156,7 +172,30 @@ export const mapToOfferings = (subscriptions: NormalizedSubscription[]): Offerin
         ...(introDays !== undefined ? { introTrialDays: introDays } : {}),
         bullets: YEARLY_BULLETS,
       };
+    } else if (sub.id === LIFETIME_PRODUCT_ID) {
+      // Non-consumable one-time purchase: no per-month math, no trial.
+      view.lifetime = {
+        id: sub.id,
+        title: 'Trazia Premium · einmalig',
+        priceLabel: sub.displayPrice,
+        bullets: LIFETIME_BULLETS,
+      };
     }
   }
   return view;
+};
+
+// Pure entitlement derivation. Premium is active iff an auto-renewing
+// subscription is currently active OR the lifetime non-consumable is owned.
+// Lifetime always wins (it never expires). Kept pure so storekit.ts can feed
+// it the raw StoreKit query results and we can unit-test every combination.
+export const isPremiumActive = (params: {
+  activeSubscriptionIds: string[];
+  ownedProductIds: string[];
+}): boolean => {
+  const hasSub = params.activeSubscriptionIds.some((id) =>
+    (SUBSCRIPTION_PRODUCT_IDS as readonly string[]).includes(id),
+  );
+  const hasLifetime = params.ownedProductIds.includes(LIFETIME_PRODUCT_ID);
+  return hasSub || hasLifetime;
 };

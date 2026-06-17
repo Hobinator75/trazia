@@ -43,7 +43,26 @@
     "failed": "Reise teilen fehlgeschlagen",
     "unavailable": "Teilen auf diesem Gerät nicht verfügbar"
   },
+  "import": {
+    "scan_title": "Boardingpass scannen",
+    "scan_hint": "Halte den Barcode deines Boardingpasses in den Rahmen — Aztec, QR oder PDF417.",
+    "invalid": "Kein gültiger Boardingpass",
+    "file_failed": "Datei konnte nicht gelesen werden",
+    "pick_file": "Aus Wallet-Datei (.pkpass)",
+    "pick_leg_title": "Flug auswählen",
+    "pick_leg_body": "Dieser Boardingpass enthält {{count}} Flüge. Welchen möchtest du importieren?",
+    "perm_denied_title": "Kein Kamerazugriff",
+    "perm_denied_body": "Erlaube den Kamerazugriff in den Einstellungen, um Boardingpässe zu scannen — oder importiere stattdessen eine .pkpass-Datei.",
+    "open_settings": "Einstellungen öffnen",
+    "close": "Schließen",
+    "airport_not_found": "Flughafen {{codes}} nicht im Datensatz — bitte manuell wählen.",
+    "dup_title": "Möglicherweise schon vorhanden",
+    "dup_body": "Es gibt bereits eine Reise mit diesem Datum bzw. dieser Flugnummer. Trotzdem importieren?",
+    "dup_cancel": "Abbrechen",
+    "dup_confirm": "Trotzdem importieren"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Boardingpass scannen",
     "save_busy": "Speichern…",
     "save_create": "Reise speichern",
     "save_update": "Änderungen speichern",
@@ -418,6 +437,8 @@
     "cta_active": "Bereits aktiv",
     "cta_yearly": "Jährlich aktivieren",
     "cta_monthly": "Monatlich aktivieren",
+    "cta_lifetime": "Einmalig kaufen",
+    "lifetime_badge": "Für immer",
     "restore": "Käufe wiederherstellen",
     "restored_ok": "Käufe wiederhergestellt",
     "restored_none": "Keine aktiven Premium-Käufe gefunden",
@@ -430,7 +451,8 @@
     "mock_off_toast": "Mock-Premium inaktiv",
     "fineprint": "Verlängert sich automatisch · jederzeit kündbar in den App-Store-Einstellungen.",
     "terms_link": "Nutzungsbedingungen",
-    "privacy_link": "Datenschutz"
+    "privacy_link": "Datenschutz",
+    "fineprint_lifetime": "Einmalzahlung · kein Abo · keine automatische Verlängerung. Wiederherstellbar über „Käufe wiederherstellen\"."
   },
   "backup": {
     "create_title": "Backup erstellen",

@@ -43,7 +43,26 @@
     "failed": "Share failed",
     "unavailable": "Sharing not available on this device"
   },
+  "import": {
+    "scan_title": "Scan boarding pass",
+    "scan_hint": "Hold your boarding pass barcode inside the frame — Aztec, QR or PDF417.",
+    "invalid": "Not a valid boarding pass",
+    "file_failed": "Could not read the file",
+    "pick_file": "From Wallet file (.pkpass)",
+    "pick_leg_title": "Choose a flight",
+    "pick_leg_body": "This boarding pass has {{count}} flights. Which one do you want to import?",
+    "perm_denied_title": "No camera access",
+    "perm_denied_body": "Allow camera access in Settings to scan boarding passes — or import a .pkpass file instead.",
+    "open_settings": "Open Settings",
+    "close": "Close",
+    "airport_not_found": "Airport {{codes}} not in the dataset — please pick it manually.",
+    "dup_title": "Possibly already added",
+    "dup_body": "There is already a journey with this date or flight number. Import anyway?",
+    "dup_cancel": "Cancel",
+    "dup_confirm": "Import anyway"
+  },
   "add_journey": {
+    "scan_boarding_pass": "Scan boarding pass",
     "save_busy": "Saving…",
     "save_create": "Save journey",
     "save_update": "Save changes",
@@ -418,6 +437,8 @@
     "cta_active": "Already active",
     "cta_yearly": "Activate yearly",
     "cta_monthly": "Activate monthly",
+    "cta_lifetime": "Buy once",
+    "lifetime_badge": "Forever",
     "restore": "Restore purchases",
     "restored_ok": "Purchases restored",
     "restored_none": "No active premium purchases found",
@@ -430,7 +451,8 @@
     "mock_off_toast": "Mock premium inactive",
     "fineprint": "Auto-renews · cancel anytime in your App Store settings.",
     "terms_link": "Terms of Use",
-    "privacy_link": "Privacy Policy"
+    "privacy_link": "Privacy Policy",
+    "fineprint_lifetime": "One-time payment · no subscription · no auto-renewal. Recoverable via \"Restore purchases\"."
   },
   "backup": {
     "create_title": "Create backup",

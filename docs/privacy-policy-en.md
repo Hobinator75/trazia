@@ -63,6 +63,17 @@ outbound network call** the app makes.
   connection (or on errors) you simply see no suggestions — places can
   always be entered as free text.
 
+### Camera — boarding-pass scan
+
+You can import flights by scanning the barcode on your boarding pass. The
+camera is used **solely** to scan that barcode. Processing happens
+**entirely on your device**: **no photos are stored** and **nothing is
+transmitted**. From the barcode we only take the **flight details** (route,
+flight number, date, seat); your **name and booking reference (PNR) are
+discarded** and never stored. The same applies to importing a **.pkpass
+file** from Apple Wallet — the file is read locally and nothing leaves your
+device.
+
 ### In-app purchases (Apple App Store)
 
 Premium subscriptions are handled directly through Apple's App Store

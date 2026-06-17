@@ -23,6 +23,17 @@ const MOCK_OFFERINGS: OfferingsView = {
       'Werbefrei',
     ],
   },
+  lifetime: {
+    id: 'trazia_premium_lifetime',
+    title: 'Trazia Premium · einmalig',
+    priceLabel: '39,99 €',
+    bullets: [
+      'Einmal zahlen, für immer behalten',
+      'Alle Premium-Features',
+      'Kein Abo, keine Verlängerung',
+      'Werbefrei',
+    ],
+  },
 };
 
 export const mockIap: IapAdapter = {
