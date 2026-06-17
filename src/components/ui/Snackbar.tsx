@@ -67,6 +67,8 @@ export function Snackbar() {
       className="px-4"
     >
       <View
+        accessibilityLiveRegion={current.variant === 'error' ? 'assertive' : 'polite'}
+        accessibilityRole="alert"
         className={`rounded-2xl border px-4 py-3 ${VARIANT_CLASS[current.variant] ?? VARIANT_CLASS.info}`}
       >
         <Text className={`text-base ${VARIANT_TEXT[current.variant] ?? VARIANT_TEXT.info}`}>

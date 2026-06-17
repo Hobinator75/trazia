@@ -122,8 +122,13 @@ export function AchievementToast() {
       style={[animatedStyle, { position: 'absolute', left: 0, right: 0, top: insets.top + 8 }]}
       className="px-4"
     >
-      <Pressable onPress={handleTap}>
+      <Pressable
+        onPress={handleTap}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('achievement.unlocked_toast')}: ${title}`}
+      >
         <View
+          accessibilityLiveRegion="polite"
           className="overflow-hidden rounded-2xl border"
           style={{
             borderColor: tier.primary,
