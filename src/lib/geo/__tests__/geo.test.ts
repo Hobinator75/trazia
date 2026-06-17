@@ -82,6 +82,25 @@ describe('crossesAtlantic', () => {
   it('NRT-LAX is not (that is the Pacific)', () => {
     expect(crossesAtlantic(NRT, LAX)).toBe(false);
   });
+
+  // Regression: European hubs just west of the prime meridian were missed by
+  // the old fixed-threshold heuristic, so the Atlantic achievement never
+  // unlocked for the most common long-haul routes.
+  it('LHR-JFK is an Atlantic crossing (was a false negative)', () => {
+    expect(crossesAtlantic(LHR, JFK)).toBe(true);
+  });
+
+  it('MAD-JFK is an Atlantic crossing (was a false negative)', () => {
+    expect(crossesAtlantic(MAD, JFK)).toBe(true);
+  });
+
+  it('JFK-LAX (US transcontinental) is not Atlantic', () => {
+    expect(crossesAtlantic(JFK, LAX)).toBe(false);
+  });
+
+  it('LHR-MAD (intra-Europe, both east of mid-Atlantic) is not', () => {
+    expect(crossesAtlantic(LHR, MAD)).toBe(false);
+  });
 });
 
 describe('crossesPacific', () => {
@@ -155,6 +174,17 @@ describe('greatCirclePath', () => {
     const path = greatCirclePath(FRA, JFK, 64);
     const maxLat = Math.max(...path.map((p) => p.latitude));
     expect(maxLat).toBeGreaterThan(FRA.latitude);
+  });
+
+  // Regression: exactly-antipodal endpoints collapse the slerp denominator to
+  // 0; the path must stay finite (no NaN) instead of emitting NaN coordinates.
+  it('emits no NaN coordinates for exactly antipodal endpoints', () => {
+    const path = greatCirclePath({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 180 }, 8);
+    expect(path).toHaveLength(8);
+    for (const p of path) {
+      expect(Number.isFinite(p.latitude)).toBe(true);
+      expect(Number.isFinite(p.longitude)).toBe(true);
+    }
   });
 });
 

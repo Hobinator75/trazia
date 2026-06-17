@@ -40,17 +40,28 @@ export function crossesEquator(a: LatLng, b: LatLng): boolean {
   return a.latitude * b.latitude < 0;
 }
 
+// Mid-Atlantic meridian used as the discriminator for an Atlantic crossing.
+const ATLANTIC_MERIDIAN = -30;
+
 export function crossesAtlantic(a: LatLng, b: LatLng): boolean {
-  // Heuristic per Konzept-Doku: longitude band [-50, 0] traversed with
-  // endpoints on opposite sides (one strictly east of 0°, one strictly west
-  // of -50°). If the shorter great-circle arc instead wraps around the
-  // antimeridian, the path is over the Pacific, so we exclude that case.
-  if (Math.abs(a.longitude - b.longitude) > 180) return false;
-  const eastA = a.longitude > 0;
-  const westA = a.longitude < -50;
-  const eastB = b.longitude > 0;
-  const westB = b.longitude < -50;
-  return (eastA && westB) || (westA && eastB);
+  // The old fixed-threshold heuristic (one endpoint east of 0°, one west of
+  // -50°) missed the most common European long-haul hubs that sit just west
+  // of the prime meridian — LHR (-0.45°), DUB (-6.3°), LIS (-9.1°), MAD
+  // (-3.6°) → US East Coast all returned false, so the "Atlantic crossing"
+  // achievement never unlocked for them. Instead, sample the actual shorter
+  // great-circle arc and check whether it crosses the mid-Atlantic meridian
+  // (-30°). If the shorter arc wraps the antimeridian it's a Pacific route.
+  if (crossesPacific(a, b)) return false;
+  const path = greatCirclePath(a, b, 64);
+  for (let i = 1; i < path.length; i++) {
+    const prev = path[i - 1]?.longitude ?? 0;
+    const cur = path[i]?.longitude ?? 0;
+    if (Math.abs(cur - prev) > 180) continue; // skip an antimeridian wrap segment
+    const dPrev = prev - ATLANTIC_MERIDIAN;
+    const dCur = cur - ATLANTIC_MERIDIAN;
+    if (dPrev === 0 || dPrev * dCur < 0) return true;
+  }
+  return false;
 }
 
 export function crossesPacific(a: LatLng, b: LatLng): boolean {
@@ -105,6 +116,19 @@ export function greatCirclePath(a: LatLng, b: LatLng, points = 64): LatLng[] {
   }
 
   const sinOmega = Math.sin(omega);
+  if (sinOmega < 1e-10) {
+    // (Near-)antipodal endpoints: the great circle is not unique and the
+    // slerp denominator collapses to 0, which would emit NaN coordinates.
+    // Fall back to a linear lat/lng interpolation so the path stays finite.
+    for (let i = 0; i < points; i++) {
+      const t = points === 1 ? 0 : i / (points - 1);
+      out.push({
+        latitude: a.latitude + (b.latitude - a.latitude) * t,
+        longitude: normalizeLng(a.longitude + (b.longitude - a.longitude) * t),
+      });
+    }
+    return out;
+  }
   for (let i = 0; i < points; i++) {
     const t = points === 1 ? 0 : i / (points - 1);
     const f1 = Math.sin((1 - t) * omega) / sinOmega;
