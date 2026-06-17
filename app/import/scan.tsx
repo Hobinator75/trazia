@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,12 +31,21 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [locked, setLocked] = useState(false);
   const [pending, setPending] = useState<PendingLegs | null>(null);
+  const unlockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) {
       void requestPermission();
     }
   }, [permission, requestPermission]);
+
+  // Clear the resume-scan timer on unmount so it can't fire setLocked after
+  // the modal has closed (no-op setState-after-unmount warning otherwise).
+  useEffect(() => {
+    return () => {
+      if (unlockTimer.current) clearTimeout(unlockTimer.current);
+    };
+  }, []);
 
   // Parse a raw barcode string and either import the single leg or offer the
   // multi-leg picker. Returns true when the string was a valid pass.
@@ -64,7 +73,7 @@ export default function ScanScreen() {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const ok = handleRaw(result.data);
       // On failure, resume scanning after a short pause to debounce repeats.
-      if (!ok) setTimeout(() => setLocked(false), 1500);
+      if (!ok) unlockTimer.current = setTimeout(() => setLocked(false), 1500);
     },
     [locked, handleRaw],
   );
