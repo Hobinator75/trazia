@@ -65,6 +65,14 @@ export async function restoreFromBackup(): Promise<RestoreResult | RestoreError>
   }
 
   const asset = pickResult.assets[0];
+  // Reject implausibly large files before reading them fully into memory — a
+  // huge or malicious .json would otherwise OOM-crash the app instead of
+  // failing safely. A real backup of even tens of thousands of journeys stays
+  // well under this cap. Treated as an invalid backup for the user.
+  const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+  if (typeof asset.size === 'number' && asset.size > MAX_BACKUP_BYTES) {
+    return { ok: false, reason: 'invalid-format' };
+  }
   let raw: string;
   try {
     raw = await FileSystem.readAsStringAsync(asset.uri, {

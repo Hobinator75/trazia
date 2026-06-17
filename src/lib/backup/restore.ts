@@ -36,6 +36,24 @@ export interface SnapshotValidation {
   errors: string[];
 }
 
+// SQLite caps bound variables per statement (historically 999; 32766 on
+// modern builds). Drizzle compiles `.values([...])` into ONE multi-row INSERT
+// with a variable per column per row, so a large restore (e.g. >~1200
+// journeys at ~26 columns) overflows the cap and aborts the whole restore.
+// Insert in batches sized to stay well under the conservative 999 limit so
+// restores scale to arbitrarily large backups.
+async function insertChunked<R extends object>(
+  rows: R[],
+  insert: (batch: R[]) => Promise<unknown>,
+): Promise<void> {
+  if (rows.length === 0) return;
+  const colCount = Math.max(1, Object.keys(rows[0] as object).length);
+  const batchSize = Math.max(1, Math.floor(900 / colCount));
+  for (let i = 0; i < rows.length; i += batchSize) {
+    await insert(rows.slice(i, i + batchSize));
+  }
+}
+
 // Required (NOT NULL) columns per snapshot table. Mirrors the Drizzle
 // schema's `.notNull()` declarations — keep in sync if schema changes.
 // IDs and FKs are checked separately below; this catches things like
@@ -426,26 +444,18 @@ export async function restoreFromSnapshot(
     await db.delete(vehicles);
     await db.delete(locations);
 
-    if (snapshot.locations.length > 0) await db.insert(locations).values(snapshot.locations);
-    if (snapshot.operators.length > 0) await db.insert(operators).values(snapshot.operators);
-    if (snapshot.vehicles.length > 0) await db.insert(vehicles).values(snapshot.vehicles);
-    if (snapshot.journeys.length > 0) await db.insert(journeys).values(snapshot.journeys);
-    if (snapshot.journeyCompanions.length > 0) {
-      await db.insert(journeyCompanions).values(snapshot.journeyCompanions);
-    }
-    if (snapshot.journeyTags.length > 0) {
-      await db.insert(journeyTags).values(snapshot.journeyTags);
-    }
-    if (snapshot.journeyPhotos.length > 0) {
-      await db.insert(journeyPhotos).values(snapshot.journeyPhotos);
-    }
-    if (snapshot.trips.length > 0) await db.insert(trips).values(snapshot.trips);
-    if (snapshot.tripJourneys.length > 0) {
-      await db.insert(tripJourneys).values(snapshot.tripJourneys);
-    }
-    if (snapshot.achievementUnlocks.length > 0) {
-      await db.insert(achievementUnlocks).values(snapshot.achievementUnlocks);
-    }
+    await insertChunked(snapshot.locations, (b) => db.insert(locations).values(b));
+    await insertChunked(snapshot.operators, (b) => db.insert(operators).values(b));
+    await insertChunked(snapshot.vehicles, (b) => db.insert(vehicles).values(b));
+    await insertChunked(snapshot.journeys, (b) => db.insert(journeys).values(b));
+    await insertChunked(snapshot.journeyCompanions, (b) => db.insert(journeyCompanions).values(b));
+    await insertChunked(snapshot.journeyTags, (b) => db.insert(journeyTags).values(b));
+    await insertChunked(snapshot.journeyPhotos, (b) => db.insert(journeyPhotos).values(b));
+    await insertChunked(snapshot.trips, (b) => db.insert(trips).values(b));
+    await insertChunked(snapshot.tripJourneys, (b) => db.insert(tripJourneys).values(b));
+    await insertChunked(snapshot.achievementUnlocks, (b) =>
+      db.insert(achievementUnlocks).values(b),
+    );
 
     await db.run(sql.raw('COMMIT'));
     return {

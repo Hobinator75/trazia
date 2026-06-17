@@ -167,6 +167,45 @@ describe('restoreFromSnapshot', () => {
     expect(rows.map((r) => r.id)).toEqual(['j-new']);
   });
 
+  it('restores a large snapshot without overflowing the SQLite variable limit', async () => {
+    // Regression: a single multi-row INSERT bound one variable per column per
+    // row, so a big backup (journeys × ~26 cols) overflowed SQLite's variable
+    // cap and aborted the whole restore. 2000 journeys × 26 ≈ 52k variables —
+    // well past the limit for one statement. Chunked inserts must handle it.
+    const COUNT = 2000;
+    const journeys = Array.from({ length: COUNT }, (_, i) =>
+      journeyRow({ id: `j-${i}`, fromLocationId: 'loc-big', toLocationId: 'loc-big' }),
+    );
+    const snapshot = minimalSnapshot({
+      locations: [
+        {
+          id: 'loc-big',
+          name: 'Big',
+          lat: 1,
+          lng: 1,
+          type: 'airport',
+          city: null,
+          country: null,
+          iata: null,
+          icao: null,
+          ibnr: null,
+          unlocode: null,
+          isSystemSeed: false,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ],
+      journeys,
+    });
+    const result = await restoreFromSnapshot(handle.db, snapshot);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.counts.journeys).toBe(COUNT);
+    const rows = (await handle.db.all(sql.raw('SELECT COUNT(*) as n FROM journeys'))) as {
+      n: number;
+    }[];
+    expect(rows[0]?.n).toBe(COUNT);
+  });
+
   it('with an invalid snapshot leaves DB unchanged (validation fails before delete)', async () => {
     const snapshot = minimalSnapshot({
       journeys: [journeyRow({ fromLocationId: 'does-not-exist' })],
