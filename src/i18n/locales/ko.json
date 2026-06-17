@@ -442,6 +442,7 @@
     "restored_ok": "구매가 복원되었어요",
     "restored_none": "활성화된 프리미엄 구매를 찾지 못했어요",
     "purchased": "프리미엄이 활성화되었어요. 감사합니다!",
+    "purchase_failed": "구매에 실패했어요. 다시 시도해 주세요.",
     "mock_title": "목 모드",
     "mock_desc": "여기서는 StoreKit을 사용할 수 없어요 (Expo Go / 웹). 위의 구매는 작동하지 않으며, UI 테스트에는 토글을 사용하세요.",
     "mock_on": "프리미엄 켜짐",

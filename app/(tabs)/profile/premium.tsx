@@ -114,7 +114,9 @@ export default function PaywallScreen() {
     } else if (result.cancelled) {
       // Silent.
     } else if (result.error) {
-      showSnackbar(result.error, { variant: 'error' });
+      // Show a localized generic message — never the raw store error string,
+      // which is internal/unlocalized (e.g. "store-unavailable").
+      showSnackbar(t('premium.purchase_failed'), { variant: 'error' });
     }
   };
 

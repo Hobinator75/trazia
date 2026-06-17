@@ -443,6 +443,7 @@
     "restored_ok": "Satın alımlar geri yüklendi",
     "restored_none": "Aktif premium satın alımı bulunamadı",
     "purchased": "Premium etkinleştirildi. Teşekkürler!",
+    "purchase_failed": "Satın alma başarısız. Lütfen tekrar dene.",
     "mock_title": "Mock modu",
     "mock_desc": "StoreKit burada kullanılamıyor (Expo Go / web). Yukarıdaki satın alımlar etkisizdir; arayüz testleri için anahtarı kullan.",
     "mock_on": "Premium AÇIK",

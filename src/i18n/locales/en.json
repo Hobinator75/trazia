@@ -443,6 +443,7 @@
     "restored_ok": "Purchases restored",
     "restored_none": "No active premium purchases found",
     "purchased": "Premium activated. Thank you!",
+    "purchase_failed": "Purchase failed. Please try again.",
     "mock_title": "Mock mode",
     "mock_desc": "StoreKit is unavailable here (Expo Go / web). Purchases above are no-ops; use the toggle for UI tests.",
     "mock_on": "Premium ON",

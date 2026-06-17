@@ -442,6 +442,7 @@
     "restored_ok": "购买已恢复",
     "restored_none": "未找到有效的 Premium 购买",
     "purchased": "Premium 已开通，谢谢！",
+    "purchase_failed": "购买失败，请重试。",
     "mock_title": "模拟模式",
     "mock_desc": "此处无法使用 StoreKit（Expo Go / 网页版）。上方的购买均无实际效果；请使用此开关进行界面测试。",
     "mock_on": "Premium 开",

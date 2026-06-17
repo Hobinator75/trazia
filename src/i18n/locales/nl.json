@@ -443,6 +443,7 @@
     "restored_ok": "Aankopen hersteld",
     "restored_none": "Geen actieve premiumaankopen gevonden",
     "purchased": "Premium geactiveerd. Bedankt!",
+    "purchase_failed": "Aankoop mislukt. Probeer het opnieuw.",
     "mock_title": "Mockmodus",
     "mock_desc": "StoreKit is hier niet beschikbaar (Expo Go / web). De aankopen hierboven doen niets; gebruik de schakelaar voor UI-tests.",
     "mock_on": "Premium AAN",

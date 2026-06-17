@@ -442,6 +442,7 @@
     "restored_ok": "購入を復元しました",
     "restored_none": "有効なPremiumの購入が見つかりませんでした",
     "purchased": "Premiumを有効にしました。ありがとうございます！",
+    "purchase_failed": "購入に失敗しました。もう一度お試しください。",
     "mock_title": "モックモード",
     "mock_desc": "ここではStoreKitを利用できません（Expo Go / Web）。上記の購入は動作しません。UIテストにはこのスイッチを使ってください。",
     "mock_on": "Premium オン",

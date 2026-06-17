@@ -444,6 +444,7 @@
     "restored_ok": "Acquisti ripristinati",
     "restored_none": "Nessun acquisto Premium attivo trovato",
     "purchased": "Premium attivato. Grazie!",
+    "purchase_failed": "Acquisto non riuscito. Riprova.",
     "mock_title": "Modalità mock",
     "mock_desc": "StoreKit non è disponibile qui (Expo Go / web). Gli acquisti qui sopra non hanno effetto; usa l'interruttore per i test dell'interfaccia.",
     "mock_on": "Premium ON",

@@ -445,6 +445,7 @@
     "restored_ok": "Zakupy przywrócone",
     "restored_none": "Nie znaleziono aktywnych zakupów Premium",
     "purchased": "Premium aktywowane. Dziękujemy!",
+    "purchase_failed": "Zakup nie powiódł się. Spróbuj ponownie.",
     "mock_title": "Tryb mock",
     "mock_desc": "StoreKit jest tutaj niedostępny (Expo Go / web). Powyższe zakupy nie wykonują żadnej akcji; użyj przełącznika do testów interfejsu.",
     "mock_on": "Premium WŁ.",

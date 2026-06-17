@@ -34,6 +34,7 @@ export interface IapAdapter {
   getOfferings(): Promise<OfferingsView>;
   purchase(packageId: ProductId): Promise<PurchaseResult>;
   restore(): Promise<PurchaseResult>;
-  // Mock-only. The real adapter throws.
+  // Mock-only. Absent (no-op) on the real and unavailable adapters, so it can
+  // never grant entitlement outside the dev mock.
   setMockPremium?(value: boolean): void;
 }
