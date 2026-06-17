@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -16,6 +17,7 @@ import { RotatingMiniGlobe } from '@/components/ui/RotatingMiniGlobe';
 export default function OnboardingWelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const logoScale = useSharedValue(0.6);
   const logoOpacity = useSharedValue(0);
@@ -35,13 +37,20 @@ export default function OnboardingWelcomeScreen() {
   }));
 
   return (
-    <View className="flex-1 bg-background-light dark:bg-background-dark" style={{ paddingTop: insets.top + 24 }}>
+    <View
+      className="flex-1 bg-background-light dark:bg-background-dark"
+      style={{ paddingTop: insets.top + 24 }}
+    >
       <View className="flex-1 items-center justify-center px-8">
         <Animated.View style={logoStyle} className="mb-6 items-center">
           <RotatingMiniGlobe size={140} />
         </Animated.View>
-        <Text className="text-5xl font-bold tracking-tight text-text-dark dark:text-text-light">Trazia</Text>
-        <Text className="mt-2 text-lg text-text-muted-light dark:text-text-muted">Trace your travels.</Text>
+        <Text className="text-5xl font-bold tracking-tight text-text-dark dark:text-text-light">
+          Trazia
+        </Text>
+        <Text className="mt-2 text-lg text-text-muted-light dark:text-text-muted">
+          {t('onboarding.welcome.tagline')}
+        </Text>
         <View className="mt-6 h-1 w-32 overflow-hidden rounded-full">
           <LinearGradient
             colors={['#3B82F6', '#A78BFA', '#22D3EE']}
@@ -57,7 +66,7 @@ export default function OnboardingWelcomeScreen() {
           onPress={() => router.push('/onboarding/modes')}
           className="items-center rounded-full bg-primary py-4 active:opacity-80"
         >
-          <Text className="text-base font-semibold text-white">Loslegen</Text>
+          <Text className="text-base font-semibold text-white">{t('onboarding.welcome.cta')}</Text>
         </Pressable>
       </View>
     </View>
