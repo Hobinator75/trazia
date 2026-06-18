@@ -11,10 +11,12 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.trazia.app",
-      "buildNumber": "16",
+      "buildNumber": "17",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "de",
+        "NSCameraUsageDescription": "Trazia verwendet die Kamera, um Bordkarten zu scannen und deine Flüge automatisch zu erfassen.",
+        "NSMicrophoneUsageDescription": "Das Mikrofon wird nur vom Kamera-Modul des Bordkarten-Scanners angefordert; Trazia zeichnet keinen Ton auf.",
         "CFBundleLocalizations": [
           "de",
           "en",
@@ -47,7 +49,7 @@
     },
     "android": {
       "package": "com.trazia.app",
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": ["INTERNET", "com.android.vending.BILLING"],
       "blockedPermissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"],
       "adaptiveIcon": {
@@ -116,7 +118,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Trazia nutzt die Kamera ausschließlich zum Scannen von Boardingpässen. Es werden keine Fotos gespeichert oder übertragen.",
+          "cameraPermission": "Trazia verwendet die Kamera, um Bordkarten zu scannen und deine Flüge automatisch zu erfassen.",
+          "microphonePermission": "Das Mikrofon wird nur vom Kamera-Modul des Bordkarten-Scanners angefordert; Trazia zeichnet keinen Ton auf.",
           "recordAudioAndroid": false
         }
       ],

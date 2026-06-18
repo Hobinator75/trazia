@@ -42,6 +42,14 @@ const {
 } = require('@expo/config-plugins');
 
 const TEAM_ID = 'J5PLN5P9Z2';
+// Camera/microphone purpose strings — keep in sync with app.json
+// expo.ios.infoPlist. Stamped in withTraziaIconName because the
+// expo-image-picker permissions plugin (cameraPermission/microphonePermission
+// = false) otherwise strips these keys (ITMS-90683 on build 16).
+const TRAZIA_CAMERA_USAGE =
+  'Trazia verwendet die Kamera, um Bordkarten zu scannen und deine Flüge automatisch zu erfassen.';
+const TRAZIA_MICROPHONE_USAGE =
+  'Das Mikrofon wird nur vom Kamera-Modul des Bordkarten-Scanners angefordert; Trazia zeichnet keinen Ton auf.';
 const NODE_OPTIONS_VALUE = '--max-old-space-size=8192';
 const NODE_OPTIONS_LINE = `export NODE_OPTIONS="${NODE_OPTIONS_VALUE}"`;
 
@@ -166,6 +174,54 @@ const withTraziaIconName = (config) =>
   withInfoPlist(config, (cfg) => {
     cfg.modResults.CFBundleIconName = 'AppIcon';
     return cfg;
+  });
+
+// Guarantee the camera/microphone purpose strings ship in Info.plist.
+// expo-image-picker is configured with `cameraPermission: false` /
+// `microphonePermission: false`; its permissions plugin strips
+// NSCameraUsageDescription + NSMicrophoneUsageDescription from the generated
+// plist AFTER the normal infoPlist mod chain (verified: setting them via
+// withInfoPlist does NOT survive, while CFBundleIconName does) — which is why
+// build 16 uploaded without a camera string and Apple rejected it
+// (ITMS-90683). The boarding-pass scanner (expo-camera) genuinely needs the
+// camera; the camera module also statically links the microphone APIs, so
+// that string is required too (removing it would trigger a second ITMS-90683
+// for microphone). We therefore write both keys straight into the finished
+// Info.plist as a `finalized` mod — the very last iOS step, after the
+// permission mods — using PlistBuddy (macOS, same toolchain as the build).
+// Keep these strings in sync with app.json's expo.ios.infoPlist.
+function setPlistString(plistPath, key, value) {
+  const PB = '/usr/libexec/PlistBuddy';
+  try {
+    execFileSync(PB, ['-c', `Set :${key} ${value}`, plistPath], { stdio: 'ignore' });
+  } catch {
+    try {
+      execFileSync(PB, ['-c', `Add :${key} string ${value}`, plistPath], { stdio: 'ignore' });
+    } catch {
+      // Best-effort: never fail prebuild over a usage-string stamp.
+    }
+  }
+}
+
+const withTraziaCameraStrings = (config) =>
+  withMod(config, {
+    platform: 'ios',
+    mod: 'finalized',
+    action(cfg) {
+      try {
+        const iosRoot = cfg.modRequest.platformProjectRoot;
+        for (const dirent of fs.readdirSync(iosRoot, { withFileTypes: true })) {
+          if (!dirent.isDirectory()) continue;
+          const plistPath = path.join(iosRoot, dirent.name, 'Info.plist');
+          if (!fs.existsSync(plistPath)) continue;
+          setPlistString(plistPath, 'NSCameraUsageDescription', TRAZIA_CAMERA_USAGE);
+          setPlistString(plistPath, 'NSMicrophoneUsageDescription', TRAZIA_MICROPHONE_USAGE);
+        }
+      } catch {
+        // Best-effort.
+      }
+      return cfg;
+    },
   });
 
 // Apple's TestFlight validation rejects archives that are missing the
@@ -316,5 +372,6 @@ module.exports = function withTraziaBuild(config) {
   config = withTraziaIconName(config);
   config = withTraziaAppIcon(config);
   config = withTraziaNoPushEntitlement(config);
+  config = withTraziaCameraStrings(config);
   return config;
 };
