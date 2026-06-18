@@ -593,5 +593,11 @@
     "db_loading": "Preparando la base de datos…",
     "db_error": "Error de base de datos",
     "boundary_title": "Algo salió mal"
+  },
+  "a11y": {
+    "remove_tag": "Eliminar {{tag}}",
+    "profile_photo": "Foto de perfil",
+    "remove_photo": "Eliminar foto",
+    "chart_label": "{{title}} (gráfico)"
   }
 }

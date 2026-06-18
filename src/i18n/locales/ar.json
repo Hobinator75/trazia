@@ -599,5 +599,11 @@
     "db_loading": "جارٍ تجهيز قاعدة البيانات…",
     "db_error": "خطأ في قاعدة البيانات",
     "boundary_title": "حدث خطأ ما"
+  },
+  "a11y": {
+    "remove_tag": "إزالة {{tag}}",
+    "profile_photo": "صورة الملف الشخصي",
+    "remove_photo": "إزالة الصورة",
+    "chart_label": "{{title}} (رسم بياني)"
   }
 }

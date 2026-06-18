@@ -17,7 +17,7 @@ export interface ChartsSectionProps {
 
 function CardShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="mx-4 my-3 rounded-3xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-5">
+    <View className="mx-4 my-3 rounded-3xl border border-border-light bg-surface-light p-5 dark:border-border-dark dark:bg-surface-dark">
       <Text className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
         {title}
       </Text>
@@ -68,7 +68,14 @@ export function ChartsSection({ journeys }: ChartsSectionProps) {
     // modeLabels is recomputed each render but the result is stable per
     // locale; the dep below is correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [journeys, modeLabels.flight, modeLabels.train, modeLabels.car, modeLabels.ship, modeLabels.other]);
+  }, [
+    journeys,
+    modeLabels.flight,
+    modeLabels.train,
+    modeLabels.car,
+    modeLabels.ship,
+    modeLabels.other,
+  ]);
 
   const monthlyDistanceData = useMemo(() => {
     const currentYear = new Date().getFullYear();
@@ -100,18 +107,25 @@ export function ChartsSection({ journeys }: ChartsSectionProps) {
             {t('stats.charts_no_data')}
           </Text>
         ) : (
-          <BarChart
-            data={yearBarData}
-            barWidth={28}
-            barBorderRadius={6}
-            height={160}
-            xAxisLabelTextStyle={{ color: palette.textMuted }}
-            yAxisTextStyle={{ color: palette.textMuted }}
-            xAxisColor={palette.border}
-            yAxisColor={palette.border}
-            noOfSections={4}
-            isAnimated
-          />
+          <View
+            accessible
+            accessibilityLabel={t('a11y.chart_label', {
+              title: t('achievements_section.card_year_title'),
+            })}
+          >
+            <BarChart
+              data={yearBarData}
+              barWidth={28}
+              barBorderRadius={6}
+              height={160}
+              xAxisLabelTextStyle={{ color: palette.textMuted }}
+              yAxisTextStyle={{ color: palette.textMuted }}
+              xAxisColor={palette.border}
+              yAxisColor={palette.border}
+              noOfSections={4}
+              isAnimated
+            />
+          </View>
         )}
       </CardShell>
 
@@ -127,7 +141,13 @@ export function ChartsSection({ journeys }: ChartsSectionProps) {
             {t('achievements_section.modes_flight_only')}
           </Text>
         ) : (
-          <View className="flex-row items-center gap-4">
+          <View
+            className="flex-row items-center gap-4"
+            accessible
+            accessibilityLabel={t('a11y.chart_label', {
+              title: t('achievements_section.card_modes_title'),
+            })}
+          >
             <PieChart data={modePieData} radius={80} donut innerRadius={48} />
             <View className="flex-1 gap-1">
               {modePieData.map((d) => (
@@ -155,20 +175,27 @@ export function ChartsSection({ journeys }: ChartsSectionProps) {
             {t('achievements_section.no_year')}
           </Text>
         ) : (
-          <LineChart
-            data={monthlyDistanceData}
-            width={screenWidth}
-            thickness={2}
-            color={colors.secondary}
-            curved
-            xAxisLabelTextStyle={{ color: palette.textMuted }}
-            yAxisTextStyle={{ color: palette.textMuted }}
-            xAxisColor={palette.border}
-            yAxisColor={palette.border}
-            hideRules
-            isAnimated
-            initialSpacing={12}
-          />
+          <View
+            accessible
+            accessibilityLabel={t('a11y.chart_label', {
+              title: t('achievements_section.card_monthly_title'),
+            })}
+          >
+            <LineChart
+              data={monthlyDistanceData}
+              width={screenWidth}
+              thickness={2}
+              color={colors.secondary}
+              curved
+              xAxisLabelTextStyle={{ color: palette.textMuted }}
+              yAxisTextStyle={{ color: palette.textMuted }}
+              xAxisColor={palette.border}
+              yAxisColor={palette.border}
+              hideRules
+              isAnimated
+              initialSpacing={12}
+            />
+          </View>
         )}
       </CardShell>
     </View>

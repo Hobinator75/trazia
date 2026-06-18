@@ -589,5 +589,11 @@
     "db_loading": "正在准备数据库…",
     "db_error": "数据库错误",
     "boundary_title": "出了点问题"
+  },
+  "a11y": {
+    "remove_tag": "移除 {{tag}}",
+    "profile_photo": "个人头像",
+    "remove_photo": "移除照片",
+    "chart_label": "{{title}}（图表）"
   }
 }

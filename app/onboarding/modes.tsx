@@ -48,12 +48,17 @@ export default function OnboardingModesScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background-light dark:bg-background-dark" style={{ paddingTop: insets.top + 16 }}>
+    <View
+      className="flex-1 bg-background-light dark:bg-background-dark"
+      style={{ paddingTop: insets.top + 16 }}
+    >
       <View className="flex-1 px-6">
         <Text className="mt-4 text-3xl font-bold text-text-dark dark:text-text-light">
           {t('onboarding.modes.title')}
         </Text>
-        <Text className="mt-2 text-base text-text-muted-light dark:text-text-muted">{t('onboarding.modes.subtitle')}</Text>
+        <Text className="mt-2 text-base text-text-muted-light dark:text-text-muted">
+          {t('onboarding.modes.subtitle')}
+        </Text>
 
         <View className="mt-6 gap-3">
           {OPTIONS.map((option) => {
@@ -62,10 +67,12 @@ export default function OnboardingModesScreen() {
               <Pressable
                 key={option.id}
                 onPress={() => toggle(option)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isOn }}
                 className={`flex-row items-center gap-3 rounded-2xl border-2 px-4 py-4 ${
                   isOn
                     ? 'border-primary bg-primary/15'
-                    : 'border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark active:opacity-80'
+                    : 'border-border-light bg-surface-light active:opacity-80 dark:border-border-dark dark:bg-surface-dark'
                 }`}
               >
                 <Ionicons

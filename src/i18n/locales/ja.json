@@ -589,5 +589,11 @@
     "db_loading": "データベースを準備中…",
     "db_error": "データベースエラー",
     "boundary_title": "問題が発生しました"
+  },
+  "a11y": {
+    "remove_tag": "{{tag}} を削除",
+    "profile_photo": "プロフィール写真",
+    "remove_photo": "写真を削除",
+    "chart_label": "{{title}}（グラフ）"
   }
 }

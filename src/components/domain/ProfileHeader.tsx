@@ -3,7 +3,15 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useResolvedScheme } from '@/hooks/useResolvedScheme';
@@ -54,8 +62,13 @@ export function ProfileHeader() {
   };
 
   return (
-    <View className="mb-4 flex-row items-center gap-4 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
-      <Pressable onPress={pickAvatar} hitSlop={6}>
+    <View className="mb-4 flex-row items-center gap-4 rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
+      <Pressable
+        onPress={pickAvatar}
+        hitSlop={6}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t('a11y.profile_photo')}
+      >
         {avatarUri ? (
           <Image
             source={{ uri: avatarUri }}
@@ -94,7 +107,7 @@ export function ProfileHeader() {
         >
           <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setEditing(false)}>
             <Pressable
-              className="rounded-t-3xl bg-surface-light dark:bg-surface-dark px-5"
+              className="rounded-t-3xl bg-surface-light px-5 dark:bg-surface-dark"
               style={{ paddingTop: 16, paddingBottom: insets.bottom + 16 }}
               onPress={() => {}}
             >
@@ -116,12 +129,12 @@ export function ProfileHeader() {
                 // typed text always has contrast against the field in both
                 // light and dark mode.
                 style={{ color: palette.text }}
-                className="mt-3 rounded-xl border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark px-3 py-3 text-base"
+                className="mt-3 rounded-xl border border-border-light bg-background-light px-3 py-3 text-base dark:border-border-dark dark:bg-background-dark"
               />
               <View className="mt-3 flex-row gap-2">
                 <Pressable
                   onPress={() => setEditing(false)}
-                  className="flex-1 items-center rounded-full border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark py-3"
+                  className="flex-1 items-center rounded-full border border-border-light bg-background-light py-3 dark:border-border-dark dark:bg-background-dark"
                 >
                   <Text className="text-sm text-text-dark dark:text-text-light">
                     {t('common.cancel')}

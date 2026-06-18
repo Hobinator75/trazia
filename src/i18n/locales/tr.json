@@ -591,5 +591,11 @@
     "db_loading": "Veritabanı hazırlanıyor…",
     "db_error": "Veritabanı hatası",
     "boundary_title": "Bir şeyler ters gitti"
+  },
+  "a11y": {
+    "remove_tag": "{{tag}} kaldır",
+    "profile_photo": "Profil fotoğrafı",
+    "remove_photo": "Fotoğrafı kaldır",
+    "chart_label": "{{title}} (grafik)"
   }
 }

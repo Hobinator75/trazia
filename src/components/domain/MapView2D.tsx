@@ -177,10 +177,12 @@ export function MapView2D({ journeys }: MapView2DProps) {
           <Pressable
             key={mode}
             onPress={() => setViewMode(mode)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: viewMode === mode }}
             className={`flex-1 items-center rounded-full border px-3 py-2 ${
               viewMode === mode
                 ? 'border-primary bg-primary/30'
-                : 'border-border-light dark:border-border-dark bg-surface-light/80 dark:bg-surface-dark/80'
+                : 'border-border-light bg-surface-light/80 dark:border-border-dark dark:bg-surface-dark/80'
             }`}
           >
             <Text
@@ -209,10 +211,12 @@ export function MapView2D({ journeys }: MapView2DProps) {
               <Pressable
                 key={y}
                 onPress={() => setSelectedYear(selectedYear === y ? null : y)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selectedYear === y }}
                 className={`rounded-full border px-3 py-1.5 ${
                   selectedYear === y
                     ? 'border-primary bg-primary/30'
-                    : 'border-border-light dark:border-border-dark bg-surface-light/80 dark:bg-surface-dark/80'
+                    : 'border-border-light bg-surface-light/80 dark:border-border-dark dark:bg-surface-dark/80'
                 }`}
               >
                 <Text
@@ -236,7 +240,7 @@ export function MapView2D({ journeys }: MapView2DProps) {
       >
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setSelectedPin(null)}>
           <Pressable
-            className="rounded-t-3xl bg-surface-light dark:bg-surface-dark p-5"
+            className="rounded-t-3xl bg-surface-light p-5 dark:bg-surface-dark"
             style={{ paddingBottom: insets.bottom + 16 }}
             onPress={() => {}}
           >
@@ -253,12 +257,17 @@ export function MapView2D({ journeys }: MapView2DProps) {
                       </Text>
                     ) : null}
                   </View>
-                  <Pressable onPress={() => setSelectedPin(null)} hitSlop={8}>
+                  <Pressable
+                    onPress={() => setSelectedPin(null)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.close')}
+                  >
                     <Ionicons name="close" size={22} color={palette.text} />
                   </Pressable>
                 </View>
                 <View className="mt-3 flex-row gap-3">
-                  <View className="flex-1 rounded-xl border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark p-3">
+                  <View className="flex-1 rounded-xl border border-border-light bg-background-light p-3 dark:border-border-dark dark:bg-background-dark">
                     <Text className="text-[10px] uppercase tracking-wider text-text-muted-light dark:text-text-muted">
                       {t('map.pin_country')}
                     </Text>
@@ -266,7 +275,7 @@ export function MapView2D({ journeys }: MapView2DProps) {
                       {selectedPin.countryCode ?? '—'}
                     </Text>
                   </View>
-                  <View className="flex-1 rounded-xl border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark p-3">
+                  <View className="flex-1 rounded-xl border border-border-light bg-background-light p-3 dark:border-border-dark dark:bg-background-dark">
                     <Text className="text-[10px] uppercase tracking-wider text-text-muted-light dark:text-text-muted">
                       {t('map.pin_visits')}
                     </Text>
@@ -274,7 +283,7 @@ export function MapView2D({ journeys }: MapView2DProps) {
                       {selectedPin.visits}
                     </Text>
                   </View>
-                  <View className="flex-1 rounded-xl border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark p-3">
+                  <View className="flex-1 rounded-xl border border-border-light bg-background-light p-3 dark:border-border-dark dark:bg-background-dark">
                     <Text className="text-[10px] uppercase tracking-wider text-text-muted-light dark:text-text-muted">
                       {t('map.pin_last')}
                     </Text>

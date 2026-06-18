@@ -52,10 +52,12 @@ function Pill({
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
       className={`rounded-full border px-3 py-2 ${
         selected
           ? 'border-primary bg-primary/20'
-          : 'border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark'
+          : 'border-border-light bg-background-light dark:border-border-dark dark:bg-background-dark'
       }`}
     >
       <Text
@@ -106,7 +108,7 @@ export function JourneyFilterSheet({
           className="rounded-t-3xl bg-surface-light dark:bg-surface-dark"
           style={{ paddingBottom: insets.bottom + 12 }}
         >
-          <View className="flex-row items-center justify-between border-b border-border-light dark:border-border-dark px-4 py-3">
+          <View className="flex-row items-center justify-between border-b border-border-light px-4 py-3 dark:border-border-dark">
             <Text className="text-lg font-semibold text-text-dark dark:text-text-light">
               {t('journey.filter_aria')}
             </Text>
@@ -114,7 +116,12 @@ export function JourneyFilterSheet({
               <Pressable onPress={() => onChange(EMPTY_FILTERS)} hitSlop={8}>
                 <Text className="text-sm text-primary">{t('journey.filter_reset')}</Text>
               </Pressable>
-              <Pressable onPress={onClose} hitSlop={8}>
+              <Pressable
+                onPress={onClose}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
+              >
                 <Ionicons name="close" size={22} color={palette.text} />
               </Pressable>
             </View>

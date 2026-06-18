@@ -15,6 +15,7 @@ import { loadAchievements } from '@/lib/achievements/engine';
 import { getLocalizedAchievement } from '@/lib/achievements/localize';
 import { tierLabelKey, tierStyle } from '@/lib/achievements/tier';
 import type { Achievement } from '@/lib/achievements/types';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { formatTimestamp, journeyTitle } from '@/lib/journeys/format';
 import { colors } from '@/theme/colors';
 
@@ -102,9 +103,11 @@ export default function AchievementDetailScreen() {
             <Pressable
               onPress={() => router.back()}
               hitSlop={12}
-              className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              className="ms-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
             >
-              <Ionicons name="chevron-back" size={22} color="white" />
+              <Ionicons name="chevron-back" size={22} color="white" style={rtlFlipStyle} />
             </Pressable>
           ),
         }}
@@ -185,7 +188,12 @@ export default function AchievementDetailScreen() {
                   {triggeringJourney.date}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.text.muted}
+                style={rtlFlipStyle}
+              />
             </Pressable>
           </Link>
         ) : null}

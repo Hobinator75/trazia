@@ -15,13 +15,11 @@ import {
   type JourneyWithRefs,
 } from '@/db/repositories/journey.repository';
 
-import {
-  JourneyShareCard,
-  SHARE_CARD_OFFSCREEN_STYLE,
-} from '@/components/domain/JourneyShareCard';
+import { JourneyShareCard, SHARE_CARD_OFFSCREEN_STYLE } from '@/components/domain/JourneyShareCard';
 import { MapPreview } from '@/components/domain/JourneyDetail/MapPreview';
 import { RouteHero } from '@/components/domain/JourneyDetail/RouteHero';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import {
   formatCabin,
   formatDistance,
@@ -39,7 +37,7 @@ interface StatTileProps {
 }
 function StatTile({ label, value }: StatTileProps) {
   return (
-    <View className="flex-1 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-3">
+    <View className="flex-1 rounded-2xl border border-border-light bg-surface-light p-3 dark:border-border-dark dark:bg-surface-dark">
       <Text className="text-[10px] font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
         {label}
       </Text>
@@ -230,7 +228,7 @@ export default function JourneyDetailScreen() {
   }
   if (!journey) {
     return (
-      <View className="flex-1 items-center justify-center bg-background-light dark:bg-background-dark px-6">
+      <View className="flex-1 items-center justify-center bg-background-light px-6 dark:bg-background-dark">
         <Stack.Screen
           options={{
             headerTransparent: true,
@@ -239,9 +237,11 @@ export default function JourneyDetailScreen() {
               <Pressable
                 onPress={() => router.back()}
                 hitSlop={12}
-                className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+                className="ms-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
               >
-                <Ionicons name="chevron-back" size={22} color="white" />
+                <Ionicons name="chevron-back" size={22} color="white" style={rtlFlipStyle} />
               </Pressable>
             ),
           }}
@@ -276,13 +276,15 @@ export default function JourneyDetailScreen() {
             <Pressable
               onPress={() => router.back()}
               hitSlop={12}
-              className="ml-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              className="ms-2 h-9 w-9 items-center justify-center rounded-full bg-black/40"
             >
-              <Ionicons name="chevron-back" size={22} color="white" />
+              <Ionicons name="chevron-back" size={22} color="white" style={rtlFlipStyle} />
             </Pressable>
           ),
           headerRight: () => (
-            <View className="mr-2 flex-row items-center gap-2">
+            <View className="me-2 flex-row items-center gap-2">
               <Pressable
                 onPress={() =>
                   router.push({
@@ -291,6 +293,8 @@ export default function JourneyDetailScreen() {
                   })
                 }
                 hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.edit')}
                 className="h-9 w-9 items-center justify-center rounded-full bg-black/40"
               >
                 <Ionicons name="create-outline" size={20} color="white" />
@@ -298,6 +302,8 @@ export default function JourneyDetailScreen() {
               <Pressable
                 onPress={() => setMenuOpen(true)}
                 hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('journey.actions_title')}
                 className="h-9 w-9 items-center justify-center rounded-full bg-black/40"
               >
                 <Ionicons name="ellipsis-horizontal" size={20} color="white" />
@@ -323,7 +329,7 @@ export default function JourneyDetailScreen() {
         <MapPreview journey={journey} />
 
         {aircraftLabel ? (
-          <View className="mx-4 mb-3 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+          <View className="mx-4 mb-3 rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
             <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
               {t('journey.aircraft_label')}
             </Text>
@@ -339,7 +345,7 @@ export default function JourneyDetailScreen() {
         ) : null}
 
         {journey.notes ? (
-          <View className="mx-4 mb-3 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-4">
+          <View className="mx-4 mb-3 rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
             <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
               {t('journey.notes_label')}
             </Text>
@@ -401,9 +407,7 @@ export default function JourneyDetailScreen() {
           ref={shareCardRef}
           journey={journey}
           title={
-            profileName
-              ? t('share.card_title', { name: profileName })
-              : t('share.card_title_anon')
+            profileName ? t('share.card_title', { name: profileName }) : t('share.card_title_anon')
           }
           labels={{
             distance: t('share.stat_distance'),

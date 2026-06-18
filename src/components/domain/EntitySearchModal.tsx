@@ -91,7 +91,12 @@ export function EntitySearchModal<T>({
         style={{ paddingTop: insets.top }}
       >
         <View className="flex-row items-center gap-3 border-b border-border-light px-4 py-3 dark:border-border-dark">
-          <Pressable onPress={onClose} hitSlop={8}>
+          <Pressable
+            onPress={onClose}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          >
             <Ionicons name="close" size={24} color={palette.text} />
           </Pressable>
           <Text className="flex-1 text-lg font-semibold text-text-dark dark:text-text-light">

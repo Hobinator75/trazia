@@ -36,9 +36,7 @@ export async function configureAds(): Promise<{ available: boolean }> {
 }
 
 type Sdk = NonNullable<Awaited<ReturnType<typeof loadSdk>>>;
-type AdsConsentStatusValue = Awaited<
-  ReturnType<Sdk['AdsConsent']['requestInfoUpdate']>
->['status'];
+type AdsConsentStatusValue = Awaited<ReturnType<Sdk['AdsConsent']['requestInfoUpdate']>>['status'];
 
 const DENIED: AdConsentDecision = { canRequestAds: false, personalizedAds: false };
 

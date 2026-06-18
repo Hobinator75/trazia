@@ -589,5 +589,11 @@
     "db_loading": "데이터베이스를 준비하는 중…",
     "db_error": "데이터베이스 오류",
     "boundary_title": "문제가 발생했어요"
+  },
+  "a11y": {
+    "remove_tag": "{{tag}} 제거",
+    "profile_photo": "프로필 사진",
+    "remove_photo": "사진 제거",
+    "chart_label": "{{title}} (차트)"
   }
 }

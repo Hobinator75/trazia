@@ -41,12 +41,14 @@ export function TagInput({
 
   return (
     <View>
-      <View className="rounded-xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-2 py-2">
+      <View className="rounded-xl border border-border-light bg-surface-light px-2 py-2 dark:border-border-dark dark:bg-surface-dark">
         <View className="flex-row flex-wrap items-center gap-2">
           {value.map((tag) => (
             <Pressable
               key={tag}
               onPress={() => remove(tag)}
+              accessibilityRole="button"
+              accessibilityLabel={t('a11y.remove_tag', { tag })}
               className="flex-row items-center gap-1 rounded-full bg-primary/20 px-3 py-1"
             >
               <Text className="text-sm text-primary">{tag}</Text>
@@ -72,7 +74,7 @@ export function TagInput({
             <Pressable
               key={s}
               onPress={() => commit(s)}
-              className="rounded-full border border-border-light dark:border-border-dark px-3 py-1"
+              className="rounded-full border border-border-light px-3 py-1 dark:border-border-dark"
             >
               <Text className="text-xs text-text-muted-light dark:text-text-muted">+ {s}</Text>
             </Pressable>

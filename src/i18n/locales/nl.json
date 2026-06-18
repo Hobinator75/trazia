@@ -591,5 +591,11 @@
     "db_loading": "De database wordt voorbereid…",
     "db_error": "Databasefout",
     "boundary_title": "Er is iets misgegaan"
+  },
+  "a11y": {
+    "remove_tag": "{{tag}} verwijderen",
+    "profile_photo": "Profielfoto",
+    "remove_photo": "Foto verwijderen",
+    "chart_label": "{{title}} (grafiek)"
   }
 }

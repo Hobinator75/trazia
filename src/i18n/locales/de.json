@@ -591,5 +591,11 @@
     "db_loading": "Datenbank wird vorbereitet…",
     "db_error": "Datenbank-Fehler",
     "boundary_title": "Etwas ist schiefgelaufen"
+  },
+  "a11y": {
+    "remove_tag": "{{tag}} entfernen",
+    "profile_photo": "Profilbild",
+    "remove_photo": "Foto entfernen",
+    "chart_label": "{{title}} (Diagramm)"
   }
 }
