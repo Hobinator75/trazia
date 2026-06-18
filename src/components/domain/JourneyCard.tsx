@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { JourneyWithRefs } from '@/db/repositories/journey.repository';
 import { formatInt } from '@/lib/i18n/formatNumber';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { colors, modeColors } from '@/theme/colors';
 
 const formatDate = (iso: string, locale: string): string => {
@@ -61,7 +62,7 @@ const FlightCardBody = memo(function FlightCardBody({
           <Text className="text-lg font-bold tracking-wider text-text-dark dark:text-text-light">
             {fromCode}
           </Text>
-          <Ionicons name="arrow-forward" size={14} color={colors.text.muted} />
+          <Ionicons name="arrow-forward" size={14} color={colors.text.muted} style={rtlFlipStyle} />
           <Text className="text-lg font-bold tracking-wider text-text-dark dark:text-text-light">
             {toCode}
           </Text>
@@ -108,7 +109,7 @@ const TrainCardBody = memo(function TrainCardBody({
           >
             {fromName}
           </Text>
-          <Ionicons name="arrow-forward" size={14} color={colors.text.muted} />
+          <Ionicons name="arrow-forward" size={14} color={colors.text.muted} style={rtlFlipStyle} />
           <Text
             className="text-base font-bold tracking-tight text-text-dark dark:text-text-light"
             numberOfLines={1}
@@ -182,7 +183,7 @@ export const JourneyCard = memo(function JourneyCard({
       onPress={() => onPress?.(journey)}
       onLongPress={() => onLongPress?.(journey)}
       delayLongPress={400}
-      className="mx-4 my-1.5 flex-row items-center gap-3 rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-3 py-3 active:opacity-80"
+      className="mx-4 my-1.5 flex-row items-center gap-3 rounded-2xl border border-border-light bg-surface-light px-3 py-3 active:opacity-80 dark:border-border-dark dark:bg-surface-dark"
     >
       {journey.mode === 'flight' ? (
         <FlightCardBody journey={journey} locale={locale} />
@@ -225,7 +226,7 @@ export const JourneyCard = memo(function JourneyCard({
         />
       )}
 
-      <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
+      <Ionicons name="chevron-forward" size={18} color={colors.text.muted} style={rtlFlipStyle} />
     </Pressable>
   );
 });

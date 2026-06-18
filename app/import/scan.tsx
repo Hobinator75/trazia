@@ -11,6 +11,7 @@ import { formatFlightLabel, parseBcbp, type BcbpLeg } from '@/lib/import/bcbp';
 import { pickAndParsePkpass } from '@/lib/import/pkpassFile';
 import { useBoardingPassImport } from '@/lib/import/useBoardingPassImport';
 import { useSnackbarStore } from '@/stores/snackbarStore';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { colors } from '@/theme/colors';
 
 // Paper passes commonly use PDF417; Wallet exports are usually Aztec.
@@ -172,7 +173,12 @@ export default function ScanScreen() {
                   {leg.seat ? ` · ${leg.seat}` : ''}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.text.muted} />
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={colors.text.muted}
+                style={rtlFlipStyle}
+              />
             </Pressable>
           ))}
         </ScrollView>

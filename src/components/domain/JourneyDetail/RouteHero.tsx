@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import type { JourneyWithRefs } from '@/db/repositories/journey.repository';
 import { useResolvedScheme } from '@/hooks/useResolvedScheme';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { formatDateLong, journeyTitle } from '@/lib/journeys/format';
 import { paletteFor } from '@/theme/colors';
 
@@ -55,7 +56,12 @@ export function RouteHero({ journey, photoUri, height = 260 }: RouteHeroProps) {
           >
             {from}
           </Text>
-          <Ionicons name="arrow-forward" size={24} color={photoUri ? '#F9FAFB' : palette.text} />
+          <Ionicons
+            name="arrow-forward"
+            size={24}
+            color={photoUri ? '#F9FAFB' : palette.text}
+            style={rtlFlipStyle}
+          />
           <Text
             className="text-4xl font-bold tracking-wider"
             style={photoUri ? { color: '#F9FAFB' } : { color: palette.text }}

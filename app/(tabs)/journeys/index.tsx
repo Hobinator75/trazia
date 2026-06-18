@@ -42,7 +42,7 @@ function activeFilterCount(f: JourneyFilters): number {
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <View className="bg-background-light dark:bg-background-dark px-4 pb-1 pt-4">
+    <View className="bg-background-light px-4 pb-1 pt-4 dark:bg-background-dark">
       <Text className="text-xs font-semibold uppercase tracking-wider text-text-muted-light dark:text-text-muted">
         {title}
       </Text>
@@ -66,7 +66,7 @@ function SwipeableRow({
       renderRightActions={() => (
         <Pressable
           onPress={onDelete}
-          className="my-1.5 mr-4 items-center justify-center rounded-2xl bg-danger px-5"
+          className="my-1.5 me-4 items-center justify-center rounded-2xl bg-danger px-5"
           accessibilityLabel={deleteLabel}
         >
           <Ionicons name="trash" size={22} color="white" />
@@ -176,20 +176,20 @@ export default function JourneysScreen() {
         </Text>
         <Pressable
           onPress={() => setFilterOpen(true)}
-          className="relative h-10 w-10 items-center justify-center rounded-full border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark active:opacity-80"
+          className="relative h-10 w-10 items-center justify-center rounded-full border border-border-light bg-surface-light active:opacity-80 dark:border-border-dark dark:bg-surface-dark"
           accessibilityLabel={t('journey.filter_aria')}
         >
           <Ionicons name="options-outline" size={20} color={colors.text.muted} />
           {filterCount > 0 ? (
-            <View className="absolute -right-1 -top-1 min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+            <View className="absolute -end-1 -top-1 min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
               <Text className="text-[10px] font-bold text-white">{filterCount}</Text>
             </View>
           ) : null}
         </Pressable>
       </View>
 
-      <View className="border-b border-border-light dark:border-border-dark px-4 pb-3">
-        <View className="flex-row items-center gap-2 rounded-xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-3">
+      <View className="border-b border-border-light px-4 pb-3 dark:border-border-dark">
+        <View className="flex-row items-center gap-2 rounded-xl border border-border-light bg-surface-light px-3 dark:border-border-dark dark:bg-surface-dark">
           <Ionicons name="search" size={18} color={colors.text.muted} />
           <TextInput
             value={search}
@@ -258,7 +258,7 @@ export default function JourneysScreen() {
 
       <Link href="/journeys/add" asChild>
         <Pressable
-          className="absolute right-6 h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg active:opacity-80"
+          className="absolute end-6 h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg active:opacity-80"
           style={{ bottom: 24 + insets.bottom }}
           accessibilityLabel={t('journey.add_aria')}
         >

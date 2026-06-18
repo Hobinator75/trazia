@@ -9,6 +9,7 @@ import { useIsPremium } from '@/hooks/useIsPremium';
 import { exportCsv, exportJson, exportPdf } from '@/lib/export';
 import { useSettingsStore } from '@/stores/settings.store';
 import { useSnackbarStore } from '@/stores/snackbarStore';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { colors } from '@/theme/colors';
 
 type ExportFormat = 'json' | 'csv' | 'pdf';
@@ -99,7 +100,7 @@ export default function ExportScreen() {
         {t('export.preamble')}
       </Text>
 
-      <View className="rounded-2xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark">
+      <View className="rounded-2xl border border-border-light bg-surface-light dark:border-border-dark dark:bg-surface-dark">
         {ROWS.map((row, idx) => {
           const locked = row.premiumOnly && !isPremium;
           const loading = busy === row.format;
@@ -139,6 +140,7 @@ export default function ExportScreen() {
                   name={locked ? 'lock-closed' : 'chevron-forward'}
                   size={18}
                   color={colors.text.muted}
+                  style={locked ? undefined : rtlFlipStyle}
                 />
               )}
             </Pressable>

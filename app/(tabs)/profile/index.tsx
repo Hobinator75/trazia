@@ -26,6 +26,7 @@ import {
 import { usePremiumStore } from '@/stores/premiumStore';
 import { type DistanceUnit, type ThemePreference, useSettingsStore } from '@/stores/settings.store';
 import { useSnackbarStore } from '@/stores/snackbarStore';
+import { rtlFlipStyle } from '@/lib/i18n/rtl';
 import { colors } from '@/theme/colors';
 
 const formatRemaining = (epochMs: number): string => {
@@ -106,7 +107,7 @@ function ToggleRow({ label, description, value, onValueChange }: ToggleRowProps)
   const offTrack = scheme === 'dark' ? colors.border.dark : colors.border.light;
   return (
     <View className="flex-row items-center justify-between rounded-2xl border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
-      <View className="flex-1 pr-3">
+      <View className="flex-1 pe-3">
         <Text className="text-base text-text-dark dark:text-text-light">{label}</Text>
         {description ? (
           <Text className="text-xs text-text-muted-light dark:text-text-muted">{description}</Text>
@@ -149,7 +150,12 @@ function NavRowGroup({ rows }: { rows: NavRowSpec[] }) {
                   {row.trailing}
                 </Text>
               ) : null}
-              <Ionicons name="chevron-forward" size={18} color={colors.text.muted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.text.muted}
+                style={rtlFlipStyle}
+              />
             </View>
           </Pressable>
         </Link>
@@ -373,7 +379,7 @@ export default function ProfileScreen() {
               {isPremium ? t('profile.premium_active_subtitle') : t('profile.premium_subtitle')}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+          <Ionicons name="chevron-forward" size={18} color={colors.primary} style={rtlFlipStyle} />
         </View>
       </Pressable>
 
