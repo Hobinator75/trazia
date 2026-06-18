@@ -17,6 +17,8 @@ export interface AdaptiveBannerAdProps {
 export function AdaptiveBannerAd({ reservedHeight = 56 }: AdaptiveBannerAdProps) {
   const { isAdFree } = useIsPremium();
   const [sdk, setSdk] = useState<GMA | null>(null);
+  // Default to non-personalized until consent resolves (defensive).
+  const [personalizedAds, setPersonalizedAds] = useState(false);
 
   useEffect(() => {
     if (isAdFree) return;
@@ -29,7 +31,10 @@ export function AdaptiveBannerAd({ reservedHeight = 56 }: AdaptiveBannerAdProps)
         const consent = await ensureConsent();
         if (!consent.canRequestAds) return;
         const mod = await import('react-native-google-mobile-ads');
-        if (!cancelled) setSdk(mod);
+        if (!cancelled) {
+          setPersonalizedAds(consent.personalizedAds);
+          setSdk(mod);
+        }
       } catch {
         // Native module missing — keep silent (audit B-9).
       }
@@ -48,7 +53,11 @@ export function AdaptiveBannerAd({ reservedHeight = 56 }: AdaptiveBannerAdProps)
   const { BannerAd, BannerAdSize } = sdk;
   return (
     <View style={{ alignItems: 'center', backgroundColor: 'transparent' }}>
-      <BannerAd unitId={adUnits.banner} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
+      <BannerAd
+        unitId={adUnits.banner}
+        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        requestOptions={{ requestNonPersonalizedAdsOnly: !personalizedAds }}
+      />
     </View>
   );
 }

@@ -29,7 +29,9 @@ async function preloadInterstitial(): Promise<void> {
       const consent = await ensureConsent();
       if (!consent.canRequestAds) return;
       const sdk = await import('react-native-google-mobile-ads');
-      const ad = sdk.InterstitialAd.createForAdRequest(adUnits.interstitial!);
+      const ad = sdk.InterstitialAd.createForAdRequest(adUnits.interstitial!, {
+        requestNonPersonalizedAdsOnly: !consent.personalizedAds,
+      });
       await new Promise<void>((resolve, reject) => {
         const off = ad.addAdEventsListener((event) => {
           if (event.type === sdk.AdEventType.LOADED) {

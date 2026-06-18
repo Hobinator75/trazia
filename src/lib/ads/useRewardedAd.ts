@@ -80,7 +80,11 @@ export function useRewardedAd(enabled: boolean): UseRewardedAd {
       off?.();
       earned = null;
       const activeSdk = sdk;
-      ad = activeSdk.RewardedAd.createForAdRequest(adUnits.rewarded);
+      // Request non-personalized ads unless the user positively consented to
+      // personalization (GDPR/UMP); `consent` is resolved just above.
+      ad = activeSdk.RewardedAd.createForAdRequest(adUnits.rewarded, {
+        requestNonPersonalizedAdsOnly: !consent.personalizedAds,
+      });
       off = ad.addAdEventsListener((event) => {
         if (event.type === activeSdk.RewardedAdEventType.EARNED_REWARD) {
           const p = event.payload as { amount?: number; type?: string } | undefined;
