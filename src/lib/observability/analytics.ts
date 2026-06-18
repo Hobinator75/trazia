@@ -49,6 +49,10 @@ async function getClient(): Promise<PostHogInstance | null> {
       flushAt: 20,
       flushInterval: 30_000,
       captureAppLifecycleEvents: false,
+      // Privacy: never let PostHog infer coarse location from the request IP
+      // server-side. Analytics is opt-in (default off) and carries only our
+      // own anonymous id; no location is collected.
+      disableGeoip: true,
       // We feed our own anonymous identifier; this also disables PostHog's
       // default device-vendor based identifier collection.
       preloadFeatureFlags: false,

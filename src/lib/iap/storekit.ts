@@ -174,6 +174,13 @@ export const storeKitIap: IapAdapter = {
     // The lifetime unlock is a non-consumable ('in-app'); the others are subs.
     const productType = packageId === LIFETIME_PRODUCT_ID ? 'in-app' : 'subs';
     return new Promise<PurchaseResult>((resolve) => {
+      // Reentrancy guard: a double-tap (or a second buy before the first
+      // resolves) must not orphan the earlier promise. Resolve the previous
+      // pending call as superseded before taking over the single slot.
+      if (pending) {
+        pending.resolve({ success: false, error: 'superseded' });
+        pending = null;
+      }
       pending = { sku: packageId, resolve };
       iap
         .requestPurchase({

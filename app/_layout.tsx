@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -22,7 +23,7 @@ import { useResolvedScheme } from '@/hooks/useResolvedScheme';
 import { useThemeBinding } from '@/hooks/useThemeBinding';
 import { useI18nBinding } from '@/i18n/useI18nBinding';
 import { configureAds, ensureConsent } from '@/lib/ads';
-import { configureIap } from '@/lib/iap';
+import { configureIap, refreshCustomerInfo } from '@/lib/iap';
 import { trackAppOpened } from '@/lib/observability/analytics';
 import { configureSentry } from '@/lib/observability/sentry';
 import { useOnboardingStore } from '@/stores/onboardingStore';
@@ -49,6 +50,16 @@ export default function RootLayout() {
       await configureAds();
     })();
   }, [hydrateOnboarding]);
+
+  // Re-verify entitlements when the app returns to the foreground so a refund
+  // or subscription lapse that happened off-app is reflected without requiring
+  // a cold restart (audit IAP-F2/F3). No-op on the mock/unavailable adapters.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void refreshCustomerInfo();
+    });
+    return () => sub.remove();
+  }, []);
 
   const navTheme = {
     ...(scheme === 'dark' ? DarkTheme : DefaultTheme),
