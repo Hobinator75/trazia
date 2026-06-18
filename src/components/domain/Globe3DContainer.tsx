@@ -19,7 +19,7 @@ interface State {
 // the underlying error message so we can iterate on the polyfill /
 // loader without a round-trip through TestFlight logs.
 export class Globe3DContainer extends Component<
-  { journeys: JourneyWithRefs[] },
+  { journeys: JourneyWithRefs[]; active?: boolean },
   State
 > {
   override state: State = { failed: false, errorMessage: null, dismissed: false };
@@ -67,6 +67,6 @@ export class Globe3DContainer extends Component<
         </View>
       );
     }
-    return <Globe3D journeys={this.props.journeys} />;
+    return <Globe3D journeys={this.props.journeys} active={this.props.active ?? true} />;
   }
 }

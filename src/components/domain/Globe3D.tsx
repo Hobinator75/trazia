@@ -28,6 +28,10 @@ const RESUME_AUTO_ROTATE_AFTER_MS = 3000;
 
 interface Globe3DProps {
   journeys: JourneyWithRefs[];
+  // When false the Canvas keeps its GL context + uploaded texture alive but
+  // stops rendering (frameloop "never"), so toggling 2D/3D doesn't tear down
+  // and rebuild the expensive WebGL context / re-upload the earth texture.
+  active?: boolean;
 }
 
 interface RoutePayload {
@@ -236,7 +240,7 @@ function Scene({ routes, texture, scheme, interaction, onTap }: SceneProps) {
   );
 }
 
-export function Globe3D({ journeys }: Globe3DProps) {
+export function Globe3D({ journeys, active = true }: Globe3DProps) {
   const router = useRouter();
   const scheme = useResolvedScheme();
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
@@ -334,6 +338,7 @@ export function Globe3D({ journeys }: Globe3DProps) {
           <Canvas
             camera={{ position: [0, 0, 2.6], fov: 50, near: 0.1, far: 100 }}
             gl={{ antialias: true }}
+            frameloop={active ? 'always' : 'never'}
           >
             {/* No lights: every material in the scene is unlit
                 (meshBasicMaterial / ShaderMaterial), so the globe is fully
