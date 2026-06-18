@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -21,12 +22,7 @@ const formatUnlockDate = (date: Date | null, locale: string): string => {
   return date.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: '2-digit' });
 };
 
-export function AchievementCard({
-  achievement,
-  unlocked,
-  unlockedAt,
-  onPress,
-}: AchievementCardProps) {
+function AchievementCardBase({ achievement, unlocked, unlockedAt, onPress }: AchievementCardProps) {
   const { t, i18n } = useTranslation();
   const scheme = useResolvedScheme();
   const palette = paletteFor(scheme);
@@ -121,3 +117,8 @@ export function AchievementCard({
     </Pressable>
   );
 }
+
+// Memoized so a parent re-render (e.g. the stats screen recomputing on an
+// unlock) doesn't re-render every card — only those whose props actually
+// changed. Relies on a stable `onPress` from the caller.
+export const AchievementCard = memo(AchievementCardBase);
